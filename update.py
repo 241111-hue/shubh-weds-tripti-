@@ -17,6 +17,9 @@ BODY_END = "<!-- AURUM_SUITE_BODY_END -->"
 DEFAULT_LIVE_URL = "https://shubh-weds-tripti-ecru.vercel.app"
 CONTACT_PHONE_DISPLAY = "+91 99108 88417"
 CONTACT_PHONE_WA = "919910888417"
+INSTAGRAM_URL = "https://www.instagram.com/triptikeshubhdin?dmpr=d29lbzRwNjBmejd2"
+TARGET_HASHTAG = "#triptikeshubhdin"
+TARGET_VENUE = "The Continental By Red Carpet"
 
 
 def detect_banner_file() -> str:
@@ -61,6 +64,60 @@ def strip_and_replace_phones(text: str) -> str:
     return text
 
 
+def remove_unwanted_sections(html: str) -> str:
+    body_pat = re.compile(rf"\s*{re.escape(BODY_START)}.*?{re.escape(BODY_END)}\s*", re.DOTALL)
+    html = body_pat.sub("\n", html)
+    html = re.sub(r'<section[^>]*id=["\']aurum-luxury-suite["\'][^>]*>.*?</section>', "", html, flags=re.DOTALL)
+    html = re.sub(
+        r'\s*(?:<!--[^>]*BOARDING PASS RSVP[^>]*-->\s*)?<section[^>]*class=["\'][^"\']*rsvp-section[^"\']*["\'][^>]*>.*?</section>',
+        "",
+        html,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+    html = re.sub(
+        r'\s*(?:<!--[^>]*POSTCARD FOOTER[^>]*-->\s*)?<footer[^>]*class=["\'][^"\']*postcard-footer[^"\']*["\'][^>]*>.*?</footer>',
+        "",
+        html,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+    return html
+
+
+def shift_wo_below(html: str) -> str:
+    html = re.sub(
+        r"(<strong>Smt\.\s*Satya\s*Rani\s*Sachdeva</strong>)<br\s*/?>\s*\(W/o\s+Late\s+Sh\.\s*Kasturi\s*Lal\s*Sachdeva\),?",
+        r'\1<br/>\n          <span class="wo-line">W/o Late Sh. Kasturi Lal Sachdeva</span>,',
+        html,
+    )
+    html = re.sub(
+        r'(<p class="b-names">Smt\.\s*Satya\s*Rani\s*Sachdeva)\s*\(W/o\s+Late\s+Sh\.\s*Kasturi\s*Lal\s*Sachdeva\)(</p>)',
+        r'\1<br/><span class="wo-line">W/o Late Sh. Kasturi Lal Sachdeva</span>\2',
+        html,
+    )
+    return html
+
+
+def ensure_standalone_instagram_button(html: str) -> str:
+    insta_block = (
+        '\n        <div class="instagram-standalone-wrap">\n'
+        f'          <a href="{INSTAGRAM_URL}" target="_blank" rel="noopener noreferrer" class="instagram-standalone-btn">\n'
+        '            📸 Follow @triptikeshubhdin on Instagram\n'
+        '          </a>\n'
+        '        </div>'
+    )
+    html = re.sub(
+        r'<a[^>]*class=["\'][^"\']*instagram-btn[^"\']*["\'][^>]*>.*?</a>',
+        "",
+        html,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+    if 'class="instagram-standalone-btn"' not in html:
+        target = '<div class="heart-sync-box">'
+        if target in html:
+            html = html.replace(target, target + insta_block, 1)
+    return html
+
+
 def patch_index_html(banner_file: str, base_url: str) -> None:
     path = BASE / "index.html"
     html = backup_file(path)
@@ -76,17 +133,17 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
     )
 
     head_meta = f"""
-  <meta name="description" content="Together with Grover Family &amp; Sachdeva Family, celebrate Shubh &amp; Tripti on 9 February 2027 at The Aurum, Ghaziabad. #ShubhKiTripti" />
+  <meta name="description" content="Together with Grover Family, celebrate Shubh &amp; Tripti on 9 February 2027 at The Aurum, Ghaziabad. {TARGET_HASHTAG}" />
   <link rel="canonical" href="{og_url}" />
   <meta property="og:type" content="website" />{og_url_tag}
   <meta property="og:site_name" content="Royal Wedding Invitation" />
   <meta property="og:title" content="Shubh Weds Tripti | Royal Wedding Invitation" />
-  <meta property="og:description" content="9 February 2027 • The Aurum, Ghaziabad. Break the wax seal, explore story chapters, blessings &amp; RSVP." />
+  <meta property="og:description" content="9 February 2027 • {TARGET_VENUE}, Ghaziabad. Explore story chapters &amp; blessings." />
   <meta property="og:image" content="{og_image}" />{og_secure_tag}
   <meta property="og:image:alt" content="Shubh and Tripti Royal Wedding Banner" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Shubh Weds Tripti | Royal Wedding Invitation" />
-  <meta name="twitter:description" content="9 February 2027 • The Aurum, Ghaziabad. #ShubhKiTripti" />
+  <meta name="twitter:description" content="9 February 2027 • {TARGET_VENUE}, Ghaziabad. {TARGET_HASHTAG}" />
   <meta name="twitter:image" content="{og_image}" />
 """.strip()
 
@@ -95,13 +152,77 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
     if head_pat.search(html):
         html = head_pat.sub(lambda _: wrapped_head, html, count=1)
 
-    # Ensure #aurum-luxury-suite remains removed
-    body_pat = re.compile(rf"\s*{re.escape(BODY_START)}.*?{re.escape(BODY_END)}\s*", re.DOTALL)
-    html = body_pat.sub("\n", html)
-    html = re.sub(r'<section[^>]*id=["\']aurum-luxury-suite["\'][^>]*>.*?</section>', "", html, flags=re.DOTALL)
-    html = html.replace("Sachdeva &amp; Grover Family", "Grover Family").replace("Sachdeva & Grover Family", "Grover Family")
+    html = remove_unwanted_sections(html)
+    html = shift_wo_below(html)
+    html = html.replace("#ShubhKiTripti", TARGET_HASHTAG).replace("#shubhkitripti", TARGET_HASHTAG)
+    html = re.sub(
+        r"CRYSTAL\s+HALL\s+BY\s+RED\s+CARPETS?",
+        TARGET_VENUE.upper(),
+        html,
+        flags=re.IGNORECASE,
+    )
+    html = ensure_standalone_instagram_button(html)
+    html = (
+        html.replace("Sachdeva &amp; Grover Family", "Grover Family")
+        .replace("Sachdeva & Grover Family", "Grover Family")
+        .replace("Grover Family &bull; Sachdeva Family", "Grover Family")
+    )
     html = strip_and_replace_phones(html)
     path.write_text(html, encoding="utf-8")
+
+
+def patch_style_css() -> None:
+    path = BASE / "style.css"
+    css = backup_file(path)
+    if not css:
+        return
+
+    marker = "/* AURUM_INSTA_STANDALONE_AND_WO */"
+    addition = f"""{marker}
+#waxSealBtn,
+.wax-seal {{
+  display: none !important;
+}}
+
+.wo-line {{
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 0.92em;
+  font-style: italic;
+}}
+
+.instagram-standalone-wrap {{
+  margin: 14px auto 6px;
+  width: 100%;
+  max-width: 340px;
+}}
+
+.instagram-standalone-btn {{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 15px 22px;
+  border-radius: 30px;
+  border: 2px solid var(--gold-light);
+  background: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af);
+  color: #fff;
+  text-decoration: none;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  box-shadow: 0 10px 24px rgba(129, 52, 175, 0.32);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}}
+
+.instagram-standalone-btn:active {{
+  transform: scale(0.98);
+}}
+"""
+    if marker not in css:
+        path.write_text(css.rstrip() + "\n\n" + addition, encoding="utf-8")
 
 
 def verify_script_syntax(path: Path) -> None:
@@ -123,6 +244,7 @@ def patch_script_js() -> None:
         f'const RSVP_WHATSAPP_NUMBER = "{CONTACT_PHONE_WA}"',
         js,
     )
+    js = js.replace("#ShubhKiTripti", TARGET_HASHTAG).replace("#shubhkitripti", TARGET_HASHTAG)
     js = strip_and_replace_phones(js)
     path.write_text(js, encoding="utf-8")
     verify_script_syntax(path)
@@ -148,9 +270,10 @@ def main() -> None:
     args = parse_args()
     banner_file = detect_banner_file()
     patch_index_html(banner_file, args.base_url)
+    patch_style_css()
     patch_script_js()
     check_media_assets(banner_file)
-    print("Safely updated index.html and script.js (Aurum suite kept removed)")
+    print("Safely updated index.html, style.css, and script.js")
 
 
 if __name__ == "__main__":

@@ -232,8 +232,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ================= 3B. HASHTAG COPY & BLESSINGS ================= */
   document.getElementById('hashtagCopyBtn')?.addEventListener('click', () => {
-    navigator.clipboard?.writeText('#ShubhKiTripti').catch(() => {});
-    showRoyalToast('Hashtag Copied: #ShubhKiTripti ✨');
+    navigator.clipboard?.writeText('#triptikeshubhdin').catch(() => {});
+    showRoyalToast('Hashtag Copied: #triptikeshubhdin ✨');
   });
 
   let blessingCount = Number(localStorage.getItem('st_blessing_count_v1') || 0);
@@ -430,10 +430,10 @@ document.addEventListener('DOMContentLoaded', () => {
       '✨ *Shubh Weds Tripti* ✨',
       '09 February 2027 • The Aurum, Ghaziabad',
       `♥ Hearts Sent: ${heartCount}`,
-      '#ShubhKiTripti',
+      '#triptikeshubhdin',
       SHARE_INVITE_URL
     ].join('\n');
-    const waUrl = `https://wa.me/919910888417/?text=${encodeURIComponent(shareText)}`;
+    const waUrl = `https://wa.me/919910888417/919910888417/?text=${encodeURIComponent(shareText)}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
     showRoyalToast('Opening WhatsApp Share 💬');
   });
@@ -517,8 +517,8 @@ document.addEventListener('DOMContentLoaded', () => {
       `*Wishes:* ${msg || 'Heartiest Congratulations!'}`
     ];
     const waBase = RSVP_WHATSAPP_NUMBER
-      ? `https://wa.me/919910888417/${RSVP_WHATSAPP_NUMBER}`
-      : 'https://wa.me/919910888417/';
+      ? `https://wa.me/919910888417/919910888417/${RSVP_WHATSAPP_NUMBER}`
+      : 'https://wa.me/919910888417/919910888417/';
     window.open(`${waBase}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
     showRoyalToast('WhatsApp RSVP Ready ✨');
   });

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Shubh Weds Tripti | Royal Wedding Invitation</title>
+
+  <!-- Royal Maroon & Gold S&T SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%236e1423' stroke='%23e5c37b' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%23e5c37b' stroke-width='1' stroke-dasharray='3 2'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-family='Georgia, serif' font-size='18' font-weight='bold' fill='%23f8dfa0'%3ES%26amp;T%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+<!-- AURUM_OG_HEAD_START -->
+<meta name="description" content="Together with Grover Family &amp; Sachdeva Family, celebrate Shubh &amp; Tripti on 9 February 2027 at The Aurum, Ghaziabad. #triptikeshubhdin" />
+  <link rel="canonical" href="https://shubh-weds-tripti-ecru.vercel.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://shubh-weds-tripti-ecru.vercel.app/" />
+  <meta property="og:site_name" content="Royal Wedding Invitation" />
+  <meta property="og:title" content="Shubh Weds Tripti | Royal Wedding Invitation" />
+  <meta property="og:description" content="9 February 2027 • The Aurum, Ghaziabad. Break the wax seal, explore story chapters, blessings &amp; RSVP." />
+  <meta property="og:image" content="https://shubh-weds-tripti-ecru.vercel.app/Banner.jpeg" />
+  <meta property="og:image:secure_url" content="https://shubh-weds-tripti-ecru.vercel.app/Banner.jpeg" />
+  <meta property="og:image:alt" content="Shubh and Tripti Royal Wedding Banner" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Shubh Weds Tripti | Royal Wedding Invitation" />
+  <meta name="twitter:description" content="9 February 2027 • The Aurum, Ghaziabad. #triptikeshubhdin" />
+  <meta name="twitter:image" content="https://shubh-weds-tripti-ecru.vercel.app/Banner.jpeg" />
+<!-- AURUM_OG_HEAD_END -->
+</head>
+<body>
+
+  <!-- Top Metallic Gold Scroll Progress Line -->
+  <div id="scrollProgress" class="scroll-progress-bar" aria-hidden="true"></div>
+
+  <!-- Toast Notification -->
+  <div id="royalToast" class="royal-toast" role="status" aria-live="polite"></div>
+
+  <!-- 0.35s Smooth Royal Preloader -->
+  <div id="royalPreloader" class="royal-preloader" aria-hidden="true">
+    <div class="preloader-crest">
+      <span>S&amp;T</span>
+    </div>
+  </div>
+
+  <!-- Floating Vinyl Music Toggle -->
+  <button id="musicToggle" class="vinyl-btn" aria-label="Toggle Music" title="Play / Pause Wedding Music">
+    <div class="vinyl-disc" id="vinylDisc">
+      <div class="vinyl-label"></div>
+    </div>
+    <span class="music-note">♪</span>
+  </button>
+
+  <!-- Main Responsive Royal Container -->
+  <div class="app-shell">
+
+    <!-- Floating Rose Petals & Gold Sparkles Layer -->
+    <div id="petalLayer" class="petal-layer" aria-hidden="true"></div>
+
+    <!-- ================= GATE INTRO OVERLAY ================= -->
+    <div id="gateOverlay" class="gate-overlay">
+      <div class="gate-door gate-left" id="gateLeft"></div>
+      <div class="gate-door gate-right" id="gateRight"></div>
+
+      <div class="ribbon-wrapper" id="ribbonWrapper">
+        <div class="satin-band"></div>
+        <div class="ribbon-bow">
+          <div class="bow-loop left"></div>
+          <div class="bow-loop right"></div>
+          <div class="bow-tail left"></div>
+          <div class="bow-tail right"></div>
+        </div>
+        <button id="waxSealBtn" class="wax-seal sheen-effect" aria-label="Open Invitation"></button>
+      </div>
+    </div>
+
+    <!-- ================= SECTION 1: HERO PALACE VIEW ================= -->
+    <section class="hero-section" id="heroSection">
+      <button class="skip-btn" id="skipBtn">SKIP &rsaquo;</button>
+
+      <div class="palace-backdrop" id="palaceBackdrop">
+        <img src="Open.jpeg" alt="Royal Palace Open View" class="hero-palace-img" id="heroPalaceImg" decoding="async" />
+        <div class="hero-fireflies" id="heroFireflies" aria-hidden="true"></div>
+        <div class="hero-vignette"></div>
+      </div>
+
+      <a href="#formalInvite" class="scroll-cue">
+        <span>SCROLL DOWN</span>
+        <div class="scroll-arrow">&darr;</div>
+      </a>
+    </section>
+
+    <!-- ================= SECTION 2: FORMAL INVITE CARD ================= -->
+    <section class="section-blush" id="formalInvite">
+      <div class="formal-card luxury-border sheen-card tilt-card reveal-up">
+        <div class="marigold-toran" aria-hidden="true">
+          <svg viewBox="0 0 360 36" preserveAspectRatio="none">
+            <path d="M0,4 Q45,32 90,4 Q135,32 180,4 Q225,32 270,4 Q315,32 360,4" fill="none" stroke="#d97706" stroke-width="4.5" stroke-dasharray="6 4"/>
+            <path d="M0,4 Q45,32 90,4 Q135,32 180,4 Q225,32 270,4 Q315,32 360,4" fill="none" stroke="#9e1c2b" stroke-width="2" stroke-dasharray="3 7"/>
+            <circle cx="45" cy="18" r="4" fill="#f59e0b"/><circle cx="135" cy="18" r="4" fill="#f59e0b"/>
+            <circle cx="225" cy="18" r="4" fill="#f59e0b"/><circle cx="315" cy="18" r="4" fill="#f59e0b"/>
+            <circle cx="90" cy="7" r="3" fill="#15803d"/><circle cx="180" cy="7" r="3" fill="#15803d"/><circle cx="270" cy="7" r="3" fill="#15803d"/>
+          </svg>
+        </div>
+
+        <svg class="mandala-watermark" viewBox="0 0 200 200" aria-hidden="true">
+          <g fill="none" stroke="#c8963e" stroke-width="0.9">
+            <circle cx="100" cy="100" r="88" stroke-dasharray="4 3"/>
+            <circle cx="100" cy="100" r="72"/>
+            <circle cx="100" cy="100" r="54" stroke-dasharray="2 3"/>
+            <circle cx="100" cy="100" r="32"/>
+            <polygon points="100,12 122,78 188,100 122,122 100,188 78,122 12,100 78,78"/>
+            <polygon points="100,12 122,78 188,100 122,122 100,188 78,122 12,100 78,78" transform="rotate(45 100 100)"/>
+          </g>
+        </svg>
+
+        <div class="corner-ornament tl"></div>
+        <div class="corner-ornament tr"></div>
+        <div class="corner-ornament bl"></div>
+        <div class="corner-ornament br"></div>
+
+        <div class="om-symbol">ॐ</div>
+        <p class="shlok">
+          वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ।<br/>
+          निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥
+        </p>
+
+        <div class="gold-divider-ornament"><span>❖</span></div>
+
+        <div class="guest-personal-pill" id="guestPersonalBanner">
+          Cordially Inviting &mdash; <strong id="guestDisplayName">Our Dear Family &amp; Friends</strong>
+        </div>
+
+        <h2 class="script-heading">We Cordially Invite You</h2>
+
+        <p class="invite-subtext">
+          With the blessings of <strong>Smt. Satya Rani Sachdeva</strong><br/>
+          <span class=\"wo-line\">W/o Late Sh. Kasturi Lal Sachdeva</span>,<br/>
+          we request your gracious presence at the wedding of
+        </p>
+
+        <div class="formal-person">
+          <h3 class="person-name gold-foil-text">Shubh</h3>
+          <p class="parent-label">Son of</p>
+          <p class="parent-names">Mrs. Kavita &amp; Mr. Ajay Sachdeva</p>
+        </div>
+
+        <p class="with-script">Weds</p>
+
+        <div class="formal-person">
+          <h3 class="person-name gold-foil-text">Tripti</h3>
+          <p class="parent-label">Daughter of</p>
+          <p class="parent-names">Mrs. Lucky &amp; Mr. Anil Grover</p>
+        </div>
+
+        <!-- Framed Couple Caricature -->
+        <div class="caricature-frame-wrap">
+          <div class="caricature-frame">
+            <img
+              src="Caricature.jpeg"
+              data-fallbacks="caricature.jpeg,Caricature.jpg,caricature.jpg,Caricature.png,caricature.png,images/Caricature.jpeg,images/caricature.jpeg"
+              alt="Shubh & Tripti Couple Caricature"
+              class="lightbox-trigger"
+              decoding="async"
+            />
+          </div>
+          <span class="caricature-caption">✦ Shubh &amp; Tripti • Royal Caricature ✦</span>
+        </div>
+
+        <button type="button" class="hashtag-pill" id="hashtagCopyBtn" title="Tap to copy official wedding hashtag">
+          <span>#triptikeshubhdin</span>
+          <small>TAP TO COPY</small>
+        </button>
+      </div>
+    </section>
+
+    </div>
+
+  <!-- Full-Screen Velvet Lightbox Modal -->
+  <div id="photoLightbox" class="velvet-lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <button type="button" id="closeLightboxBtn" class="lightbox-close" aria-label="Close Photo">&times;</button>
+    <div class="lightbox-frame">
+      <img id="lightboxImg" src="" alt="Couple Full View" />
+      <p id="lightboxCaption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+
+  <audio id="aurum-audio" src="song.mp3" preload="auto" loop></audio>
+</body>
+</html>
