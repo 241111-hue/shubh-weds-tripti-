@@ -834,6 +834,22 @@ img {
 .love-share-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .heart-sync-btn { padding: 10px 20px; border-radius: 24px; border: 1.5px solid var(--gold); background: var(--card-white); color: var(--maroon); font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1px; cursor: pointer; }
 .whatsapp-share-btn { padding: 10px 18px; border-radius: 24px; border: 1.5px solid var(--gold-light); background: linear-gradient(135deg, var(--emerald), #0b4f36); color: #fff; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; cursor: pointer; box-shadow: 0 6px 16px rgba(15, 107, 74, 0.25); }
+.instagram-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 24px;
+  border: 1.5px solid var(--gold-light);
+  background: linear-gradient(135deg, #d81b60, #7a0c24);
+  color: #fff;
+  text-decoration: none;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  box-shadow: 0 6px 16px rgba(122, 12, 36, 0.25);
+}
 .heart-pulse-icon { color: var(--rani-pink); display: inline-block; margin-right: 4px; animation: dhakDhakMini 1.2s infinite; }
 @keyframes dhakDhakMini { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
 .heart-sync-count { margin-top: 10px; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: var(--maroon); }
@@ -1061,4 +1077,11 @@ img {
 @media print {
   .gate-overlay, .vinyl-btn, .skip-btn { display: none !important; }
   body { background: #fff !important; }
+}
+
+/* AURUM_HIDE_WAX_SEAL */
+#waxSealBtn,
+.wax-seal,
+.ribbon-wrapper {
+  display: none !important;
 }
