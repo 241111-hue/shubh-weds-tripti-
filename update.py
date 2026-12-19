@@ -167,6 +167,49 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
         .replace("Sachdeva & Grover Family", "Grover Family")
         .replace("Grover Family &bull; Sachdeva Family", "Grover Family")
     )
+
+    # Requested 4 updates only:
+    # 1. Warmest Invitation By & Lifafa blessing text: Grover Family -> Sachdeva Family
+    html = re.sub(
+        r'(<span class="b-role">WARMEST INVITATION BY</span>\s*<p class="b-names">)Grover Family(</p>)',
+        r"\1Sachdeva Family\2",
+        html,
+        flags=re.IGNORECASE,
+    )
+    html = re.sub(
+        r'(<p id="lifafaBlessingText">.*?—\s*)Grover Family(</p>)',
+        r"\1Sachdeva Family\2",
+        html,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+
+    # 2. Bhaat & Mehendi date -> 7 FEBRUARY 2027
+    html = re.sub(
+        r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-07"[^>]*>.*?<p class="event-date">).*?(</p>)',
+        r"\g<1>7 FEBRUARY 2027\2",
+        html,
+        count=1,
+        flags=re.DOTALL,
+    )
+
+    # 3. Haldi, Ghadoli & Dholki date -> 8 FEBRUARY 2027
+    html = re.sub(
+        r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-08"[^>]*>.*?<p class="event-date">).*?(</p>)',
+        r"\g<1>8 FEBRUARY 2027\2",
+        html,
+        count=1,
+        flags=re.DOTALL,
+    )
+
+    # 4. Caricature image -> Caricature.png
+    html = re.sub(
+        r'(<div class="caricature-frame">\s*<img\s+src=")[^"]+(")',
+        r"\g<1>Caricature.png\2",
+        html,
+        count=1,
+        flags=re.DOTALL,
+    )
+
     html = strip_and_replace_phones(html)
     path.write_text(html, encoding="utf-8")
 
@@ -251,7 +294,7 @@ def patch_script_js() -> None:
 
 
 def check_media_assets(banner_file: str) -> None:
-    for name in ("song.mp3", banner_file, "Caricature.jpeg"):
+    for name in ("song.mp3", banner_file, "Caricature.png", "Caricature.jpeg"):
         p = BASE / name
         print(f"[check] {name}: {'FOUND' if p.exists() else 'MISSING'}")
 
