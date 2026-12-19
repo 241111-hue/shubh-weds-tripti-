@@ -1,6 +1,9 @@
 document.addEventListener('DOMContentLoaded', () => {
   /* ================= RSVP WHATSAPP CONFIG ================= */
   const RSVP_WHATSAPP_NUMBER = "919910888417"; // Apna WhatsApp number digits mein daalein (e.g. 9198XXXXXXXX)
+  const SHARE_INVITE_URL = window.location.href.startsWith('http')
+    ? window.location.href
+    : 'https://shubh-weds-tripti-ecru.vercel.app/';
 
   /* ================= HELPER: ROYAL TOAST ================= */
   const royalToast = document.getElementById('royalToast');
@@ -93,9 +96,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (guestInput) guestInput.value = cleanGuest;
   }
 
-  /* ================= 1. AUDIO CHIME TOGGLE ================= */
+  /* ================= 1. AUDIO CHIME + SONG TOGGLE ================= */
   const musicToggle = document.getElementById('musicToggle');
   const vinylDisc = document.getElementById('vinylDisc');
+  const aurumAudio = document.getElementById('aurum-audio') || document.querySelector('audio');
   let isPlaying = false;
   let chimeTimer = null;
 
@@ -126,13 +130,21 @@ document.addEventListener('DOMContentLoaded', () => {
     isPlaying = true;
     vinylDisc?.classList.add('spinning');
     musicToggle?.classList.add('playing-glow');
-    playRoyalTempleChime();
-    chimeTimer = setInterval(playRoyalTempleChime, 2600);
+    if (aurumAudio) {
+      aurumAudio.play().catch(() => {
+        playRoyalTempleChime();
+        chimeTimer = setInterval(playRoyalTempleChime, 2600);
+      });
+    } else {
+      playRoyalTempleChime();
+      chimeTimer = setInterval(playRoyalTempleChime, 2600);
+    }
   }
 
   function stopWeddingMusic() {
     isPlaying = false;
     clearInterval(chimeTimer);
+    if (aurumAudio && !aurumAudio.paused) aurumAudio.pause();
     vinylDisc?.classList.remove('spinning');
     musicToggle?.classList.remove('playing-glow');
   }
@@ -145,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ================= 2. PETALS, FIREFLIES & SPARKLE TRAIL ================= */
   const petalLayer = document.getElementById('petalLayer');
-  const petalColors = ['#f4acb7', '#ffccd5', '#e5c37b', '#f8ad9d'];
+  const petalColors = ['#d81b60', '#f4acb7', '#fbbf24', '#0f6b4a'];
 
   function spawnFallingPetals(count = 10, fastBurst = false) {
     if (!petalLayer) return;
@@ -245,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function triggerScratchConfetti() {
     if (!scratchBox) return;
-    const colors = ['#f4acb7', '#e5c37b', '#ffccd5', '#d4a13b', '#9e1c2b'];
+    const colors = ['#d81b60', '#fbbf24', '#0f6b4a', '#7a0c24', '#ffccd5'];
     for (let i = 0; i < 24; i++) {
       const piece = document.createElement('span');
       piece.className = 'confetti-piece';
@@ -275,9 +287,9 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.closePath();
 
     const grad = ctx.createLinearGradient(20, 15, 240, 220);
-    grad.addColorStop(0, '#f3d57a');
-    grad.addColorStop(0.45, '#d4a13b');
-    grad.addColorStop(1, '#b68122');
+    grad.addColorStop(0, '#fbbf24');
+    grad.addColorStop(0.5, '#d97706');
+    grad.addColorStop(1, '#d81b60');
     ctx.fillStyle = grad;
     ctx.fill();
     ctx.restore();
@@ -334,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateCountdown();
   setInterval(updateCountdown, 1000);
 
-  /* ================= 6. CAROUSEL + LIGHTBOX ================= */
+  /* ================= 6. CAROUSEL + LIGHTBOX (INCLUDING CARICATURE) ================= */
   const carouselWrapper = document.getElementById('carouselWrapper');
   const slides = document.querySelectorAll('#carouselTrack .photo-slide');
   const dots = document.querySelectorAll('#carouselDots .dot');
@@ -374,26 +386,56 @@ document.addEventListener('DOMContentLoaded', () => {
   const photoLightbox = document.getElementById('photoLightbox');
   const lightboxImg = document.getElementById('lightboxImg');
   const lightboxCaption = document.getElementById('lightboxCaption');
+
+  function openLightbox(src, caption) {
+    if (!photoLightbox || !lightboxImg || !lightboxCaption) return;
+    lightboxImg.src = src;
+    lightboxCaption.textContent = caption || '';
+    photoLightbox.classList.add('open');
+  }
+
   slides.forEach((slide) => {
     slide.addEventListener('click', () => {
       const img = slide.querySelector('img');
-      if (!img || !lightboxImg || !lightboxCaption || !photoLightbox) return;
-      lightboxImg.src = img.src;
-      lightboxCaption.textContent = img.alt;
-      photoLightbox.classList.add('open');
+      if (img) openLightbox(img.src, img.alt);
     });
+  });
+  document.querySelector('.caricature-frame')?.addEventListener('click', () => {
+    const img = document.querySelector('.caricature-frame img');
+    if (img) openLightbox(img.src, img.alt);
   });
   document.getElementById('closeLightboxBtn')?.addEventListener('click', () => photoLightbox?.classList.remove('open'));
   photoLightbox?.addEventListener('click', (e) => { if (e.target === photoLightbox) photoLightbox.classList.remove('open'); });
 
-  /* ================= 6B. HEART-SYNC COUNTER ================= */
+  /* ================= 6B. HEART-SYNC COUNTER & WHATSAPP SHARE ================= */
   let heartCount = Number(localStorage.getItem('st_heart_count_v1') || 0);
   const heartSyncCount = document.getElementById('heartSyncCount');
-  if (heartSyncCount) heartSyncCount.textContent = `${heartCount.toLocaleString('en-IN')} Hearts Sent to Shubh & Tripti`;
+  function renderHeartCount() {
+    if (heartSyncCount) {
+      heartSyncCount.textContent = `${heartCount.toLocaleString('en-IN')} Hearts Sent to Shubh & Tripti`;
+    }
+  }
+  renderHeartCount();
+
   document.getElementById('heartSyncBtn')?.addEventListener('click', () => {
     heartCount++;
     localStorage.setItem('st_heart_count_v1', String(heartCount));
-    if (heartSyncCount) heartSyncCount.textContent = `${heartCount.toLocaleString('en-IN')} Hearts Sent to Shubh & Tripti`;
+    renderHeartCount();
+    spawnFallingPetals(8, true);
+    showRoyalToast(`♥ Love Sent (${heartCount})`);
+  });
+
+  document.getElementById('whatsappShareBtn')?.addEventListener('click', () => {
+    const shareText = [
+      '✨ *Shubh Weds Tripti* ✨',
+      '09 February 2027 • The Aurum, Ghaziabad',
+      `♥ Hearts Sent: ${heartCount}`,
+      '#ShubhKiTripti',
+      SHARE_INVITE_URL
+    ].join('\n');
+    const waUrl = `https://wa.me/919910888417/?text=${encodeURIComponent(shareText)}`;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    showRoyalToast('Opening WhatsApp Share 💬');
   });
 
   /* ================= 6C. LIFAFA & WALL ================= */
@@ -455,7 +497,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const name = document.getElementById('guestName')?.value.trim();
     const phone = document.getElementById('guestPhone')?.value.trim();
     const msg = document.getElementById('guestMsg')?.value.trim();
-    const note = document.getElementById('aurum-rsvp-note')?.value.trim();
     if (!name || !phone) return;
 
     const badge = document.getElementById('vipConfirmedBadge');
@@ -473,10 +514,11 @@ document.addEventListener('DOMContentLoaded', () => {
       `*Side:* ${guestSide}`,
       `*Response:* ${attendance}`,
       `*Guests:* ${guests}`,
-      note ? `*Dietary/Slot:* ${note}` : '',
       `*Wishes:* ${msg || 'Heartiest Congratulations!'}`
-    ].filter(Boolean);
-    const waBase = RSVP_WHATSAPP_NUMBER ? `https://wa.me/919910888417/919910888417/919910888417/919910888417/919910888417/919910888417/919910888417/919910888417/919910888417/919910888417/919910888417/${RSVP_WHATSAPP_NUMBER}` : 'https://wa.me/919910888417/919910888417/919910888417/919910888417/919910888417/919910888417/919910888417/919910888417/919910888417/919910888417/919910888417/';
+    ];
+    const waBase = RSVP_WHATSAPP_NUMBER
+      ? `https://wa.me/919910888417/${RSVP_WHATSAPP_NUMBER}`
+      : 'https://wa.me/919910888417/';
     window.open(`${waBase}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
     showRoyalToast('WhatsApp RSVP Ready ✨');
   });
@@ -486,7 +528,8 @@ document.addEventListener('DOMContentLoaded', () => {
       'BEGIN:VCARD',
       'VERSION:3.0',
       'FN:Shubh & Tripti Royal Wedding',
-      'ORG:Sachdeva Family - Ghaziabad',
+      'ORG:Grover Family - Ghaziabad',
+      `TEL;TYPE=CELL:+${RSVP_WHATSAPP_NUMBER}`,
       'ADR;TYPE=WORK:;;The Aurum, Raj Nagar Extension;Ghaziabad;Uttar Pradesh;;India',
       'END:VCARD'
     ].join('\r\n');
@@ -508,249 +551,3 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { threshold: 0.12 });
   document.querySelectorAll('.reveal-up').forEach((el) => observer.observe(el));
 });
-
-/* AURUM_SUITE_JS_START */
-(() => {
-  const suite = document.getElementById('aurum-luxury-suite');
-  if (!suite || suite.dataset.aurumBound === '1') return;
-  suite.dataset.aurumBound = '1';
-
-  const CONTACT_PHONE = '+91 99108 88417';
-  const CONTACT_WA = '919910888417';
-
-  const shell = document.querySelector('.app-shell');
-  if (shell && suite.parentElement !== shell) {
-    shell.appendChild(suite);
-  }
-
-  const toast = (msg) => {
-    const el = document.getElementById('royalToast');
-    if (el) {
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(window.__aurumToastTimer);
-      window.__aurumToastTimer = setTimeout(() => el.classList.remove('show'), 2400);
-    }
-  };
-
-  const burstConfetti = () => {
-    const colors = ['#fae3a8', '#e6c172', '#f4acb7', '#9e1c2b', '#fff6e5'];
-    for (let i = 0; i < 24; i++) {
-      const piece = document.createElement('span');
-      piece.className = 'aurum-confetti';
-      piece.style.left = `${Math.random() * 100}%`;
-      piece.style.background = colors[i % colors.length];
-      piece.style.animationDelay = `${Math.random() * 0.25}s`;
-      document.body.appendChild(piece);
-      setTimeout(() => piece.remove(), 2100);
-    }
-  };
-
-  const triggerDownload = (blob, filename) => {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-
-  const params = new URLSearchParams(window.location.search);
-  const guest = (params.get('guest') || '').trim().slice(0, 80);
-  const greetingEl = document.getElementById('aurum-guest-greeting');
-  const storyCueEl = document.getElementById('aurum-story-cue');
-  if (guest) {
-    if (greetingEl) greetingEl.textContent = `✦ Royal Welcome, ${guest}`;
-    if (storyCueEl) storyCueEl.textContent = `Story Cue for ${guest}: Reserved table & blessings at The Aurum.`;
-  }
-
-  const target = new Date('2027-02-09T17:00:00+05:30').getTime();
-  const cdEl = document.getElementById('aurum-countdown');
-  const tick = () => {
-    if (!cdEl) return;
-    const diff = Math.max(0, target - Date.now());
-    const d = Math.floor(diff / 86400000);
-    const h = Math.floor((diff % 86400000) / 3600000);
-    const m = Math.floor((diff % 3600000) / 60000);
-    const s = Math.floor((diff % 60000) / 1000);
-    cdEl.textContent = diff === 0 ? 'Keepsake Memory Mode • #ShubhKiTripti' : `${d}d : ${h}h : ${m}m : ${s}s to The Aurum`;
-  };
-  tick();
-  if (!window.__aurumCountdownTimer) {
-    window.__aurumCountdownTimer = setInterval(tick, 1000);
-  }
-
-  const audio = document.getElementById('aurum-audio') || document.querySelector('audio');
-  const audioBtn = document.getElementById('aurum-audio-btn');
-  const syncAudioBtn = () => {
-    if (!audio || !audioBtn) return;
-    audioBtn.textContent = audio.paused ? 'Song: Off' : 'Song: On';
-  };
-  audio?.addEventListener('play', syncAudioBtn);
-  audio?.addEventListener('pause', syncAudioBtn);
-  audio?.addEventListener('error', () => {
-    toast('song.mp3 load nahi ho rahi — file check karo');
-  });
-  syncAudioBtn();
-
-  const playSong = async () => {
-    if (!audio) return;
-    try { await audio.play(); } catch (_) {}
-    syncAudioBtn();
-  };
-
-  const toggleSong = async () => {
-    if (!audio) return;
-    if (audio.paused) await playSong();
-    else { audio.pause(); syncAudioBtn(); }
-  };
-
-  audioBtn?.addEventListener('click', toggleSong);
-  const unlockOnce = () => {
-    if (audio && audio.paused) playSong();
-  };
-  document.addEventListener('pointerdown', unlockOnce, { once: true, passive: true });
-  document.getElementById('gateOverlay')?.addEventListener('click', unlockOnce, { once: true });
-  document.getElementById('waxSealBtn')?.addEventListener('click', playSong, { once: true });
-  document.getElementById('musicToggle')?.addEventListener('click', toggleSong);
-
-  const seal = document.getElementById('aurum-wax-seal');
-  seal?.addEventListener('click', async () => {
-    seal.classList.toggle('broken');
-    burstConfetti();
-    await toggleSong();
-    const state = audio && !audio.paused ? 'Song: On' : 'Song: Off';
-    toast(`Wax Seal Toggled • ${state} • #ShubhKiTripti`);
-  });
-
-  const chapters = [
-    { file: '1.jpeg', tag: '01 • Family Blessing', cat: 'family' },
-    { file: '2.jpeg', tag: '02 • Kavi Nagar', cat: 'family' },
-    { file: '3.jpeg', tag: '03 • Elders Grace', cat: 'family' },
-    { file: '4.jpeg', tag: '04 • Warmth', cat: 'family' },
-    { file: '5.jpeg', tag: '05 • Together', cat: 'family' },
-    { file: '6.jpeg', tag: '06 • Haldi Glow', cat: 'rituals' },
-    { file: '7.jpeg', tag: '07 • Mehendi Hues', cat: 'rituals' },
-    { file: '8.jpeg', tag: '08 • Ghadoli', cat: 'rituals' },
-    { file: '9.jpeg', tag: '09 • Dholki Night', cat: 'rituals' },
-    { file: '10.jpeg', tag: '10 • Marigold Vibe', cat: 'rituals' },
-    { file: '11.jpeg', tag: '11 • Baraat Prep', cat: 'shaadi' },
-    { file: '12.jpeg', tag: '12 • Royal Vows', cat: 'shaadi' },
-    { file: '13.jpeg', tag: '13 • Varmala', cat: 'shaadi' },
-    { file: '14.jpeg', tag: '14 • Pheras', cat: 'shaadi' },
-    { file: '15.jpeg', tag: '15 • Forever', cat: 'shaadi' },
-    { file: '16.jpeg', tag: '16 • The Aurum', cat: 'shaadi' }
-  ];
-  const chapBox = document.getElementById('aurum-chapters');
-  const renderChapters = (filter = 'all') => {
-    if (!chapBox) return;
-    const list = filter === 'all' ? chapters : chapters.filter((c) => c.cat === filter);
-    chapBox.innerHTML = list
-      .map(
-        (c) =>
-          `<figure class="aurum-chapter"><img src="${c.file}" alt="${c.tag}" loading="lazy" decoding="async" /><figcaption>${c.tag}</figcaption></figure>`
-      )
-      .join('');
-  };
-  renderChapters();
-
-  document.querySelectorAll('.aurum-filter').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.aurum-filter').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderChapters(btn.dataset.filter || 'all');
-    });
-  });
-
-  document.getElementById('aurum-hashtag-btn')?.addEventListener('click', async (e) => {
-    try { await navigator.clipboard.writeText('#ShubhKiTripti'); } catch (_) {}
-    burstConfetti();
-    e.currentTarget.textContent = 'Copied #ShubhKiTripti ✨';
-    toast('Hashtag Copied: #ShubhKiTripti');
-  });
-
-  document.getElementById('aurum-landmark-btn')?.addEventListener('click', async () => {
-    const pin = `The Aurum, Raj Nagar Extension, Ghaziabad (Near NH-58) • RSVP: ${CONTACT_PHONE}`;
-    try { await navigator.clipboard.writeText(pin); } catch (_) {}
-    toast('Venue & Landmark Copied 📍');
-  });
-
-  document.getElementById('aurum-rsvp-copy-btn')?.addEventListener('click', async () => {
-    const note = document.getElementById('aurum-rsvp-note')?.value.trim() || 'Joyfully Attending';
-    const summary = `Shubh & Tripti RSVP • ${note} • Desk: ${CONTACT_PHONE} • #ShubhKiTripti`;
-    try { await navigator.clipboard.writeText(summary); } catch (_) {}
-    toast('RSVP Note Copied ✨');
-  });
-
-  document.getElementById('aurum-story-btn')?.addEventListener('click', () => {
-    const c = document.createElement('canvas');
-    c.width = 1080; c.height = 1920;
-    const ctx = c.getContext('2d');
-    if (!ctx) return;
-    ctx.fillStyle = '#fdf9fa'; ctx.fillRect(0, 0, c.width, c.height);
-    ctx.strokeStyle = '#b88936'; ctx.lineWidth = 12; ctx.strokeRect(54, 54, c.width - 108, c.height - 108);
-    ctx.fillStyle = '#6e1423'; ctx.textAlign = 'center'; ctx.font = 'bold 78px Georgia';
-    ctx.fillText('SHUBH & TRIPTI', 540, 820);
-    ctx.font = '40px Georgia'; ctx.fillText('9 FEBRUARY 2027 • THE AURUM', 540, 930);
-    ctx.fillText(`RSVP: ${CONTACT_PHONE}`, 540, 1020);
-    ctx.fillText('#ShubhKiTripti', 540, 1100);
-    c.toBlob((blob) => {
-      if (blob) triggerDownload(blob, 'Shubh-Tripti-Story.png');
-    }, 'image/png');
-    toast('9:16 Story Card Downloaded ✨');
-  });
-
-  document.getElementById('aurum-keepsake-btn')?.addEventListener('click', () => {
-    const blob = new Blob(
-      [`Shubh & Tripti — 9 Feb 2027 • The Aurum, Ghaziabad • RSVP: ${CONTACT_PHONE} • #ShubhKiTripti`],
-      { type: 'text/plain;charset=utf-8' }
-    );
-    triggerDownload(blob, 'Shubh-Tripti-Keepsake.txt');
-    toast('Keepsake Saved 💌');
-  });
-
-  document.getElementById('aurum-print-btn')?.addEventListener('click', () => {
-    document.body.classList.toggle('aurum-clean');
-    window.print();
-  });
-
-  document.getElementById('aurum-ics-btn')?.addEventListener('click', () => {
-    const ics = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'BEGIN:VEVENT',
-      'SUMMARY:Shubh & Tripti Wedding',
-      'DTSTART:20270209T113000Z',
-      `LOCATION:The Aurum, Ghaziabad (RSVP: ${CONTACT_PHONE})`,
-      'END:VEVENT',
-      'END:VCALENDAR'
-    ].join('\\r\\n');
-    triggerDownload(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), 'Shubh-Tripti-Wedding.ics');
-    toast('Calendar Invite (.ics) Ready 📅');
-  });
-
-  document.getElementById('saveVcardBtn')?.addEventListener('click', () => {
-    const vcard = [
-      'BEGIN:VCARD',
-      'VERSION:3.0',
-      'FN:Shubh & Tripti Royal Wedding',
-      'ORG:Sachdeva Family - Ghaziabad',
-      `TEL;TYPE=CELL:+${CONTACT_WA}`,
-      'ADR;TYPE=WORK:;;The Aurum, Raj Nagar Extension;Ghaziabad;Uttar Pradesh;;India',
-      'END:VCARD'
-    ].join('\\r\\n');
-    triggerDownload(new Blob([vcard], { type: 'text/vcard;charset=utf-8' }), 'Shubh-Tripti-Wedding-Ghaziabad.vcf');
-    toast('Wedding Contact Saved (.vcf) 📇');
-  }, { once: false });
-
-  document.querySelectorAll('.aurum-chip').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      chip.classList.toggle('active');
-      const note = document.getElementById('aurum-rsvp-note');
-      if (note) note.value = `${chip.dataset.react || ''} ${note.value}`.trim();
-    });
-  });
-})();
-/* AURUM_SUITE_JS_END */

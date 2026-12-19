@@ -13,13 +13,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 <!-- AURUM_OG_HEAD_START -->
-<meta name="description" content="Together with Sachdeva &amp; Grover families, celebrate Shubh &amp; Tripti on 9 February 2027 at The Aurum, Ghaziabad. #ShubhKiTripti" />
+<meta name="description" content="Together with Grover Family &amp; Sachdeva Family, celebrate Shubh &amp; Tripti on 9 February 2027 at The Aurum, Ghaziabad. #ShubhKiTripti" />
   <link rel="canonical" href="https://shubh-weds-tripti-ecru.vercel.app/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://shubh-weds-tripti-ecru.vercel.app/" />
   <meta property="og:site_name" content="Royal Wedding Invitation" />
   <meta property="og:title" content="Shubh Weds Tripti | Royal Wedding Invitation" />
-  <meta property="og:description" content="9 February 2027 • The Aurum, Ghaziabad. Break the wax seal, explore 4 story chapters, concierge &amp; RSVP." />
+  <meta property="og:description" content="9 February 2027 • The Aurum, Ghaziabad. Break the wax seal, explore story chapters, blessings &amp; RSVP." />
   <meta property="og:image" content="https://shubh-weds-tripti-ecru.vercel.app/Banner.jpeg" />
   <meta property="og:image:secure_url" content="https://shubh-weds-tripti-ecru.vercel.app/Banner.jpeg" />
   <meta property="og:image:alt" content="Shubh and Tripti Royal Wedding Banner" />
@@ -154,6 +154,14 @@
           <p class="parent-names">Mrs. Lucky &amp; Mr. Anil Grover</p>
         </div>
 
+        <!-- Framed Couple Caricature -->
+        <div class="caricature-frame-wrap">
+          <div class="caricature-frame">
+            <img src="Caricature.jpeg" data-fallbacks="Caricature.jpg,images/Caricature.jpg,caricature.jpeg" alt="Shubh & Tripti Couple Caricature" class="lightbox-trigger" decoding="async" />
+          </div>
+          <span class="caricature-caption">✦ Shubh &amp; Tripti • Royal Caricature ✦</span>
+        </div>
+
         <button type="button" class="hashtag-pill" id="hashtagCopyBtn" title="Tap to copy official wedding hashtag">
           <span>#ShubhKiTripti</span>
           <small>TAP TO COPY</small>
@@ -172,10 +180,17 @@
         <div class="scratch-box" id="scratchBox">
           <div class="heart-underneath">
             <svg viewBox="0 0 260 240" class="heart-outline-svg">
+              <defs>
+                <linearGradient id="raniHeartFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#e11d48"/>
+                  <stop offset="55%" stop-color="#be123c"/>
+                  <stop offset="100%" stop-color="#6e1423"/>
+                </linearGradient>
+              </defs>
               <path d="M130 222 C130 222 18 148 18 76 C18 38 48 14 82 14 C106 14 122 28 130 42 C138 28 154 14 178 14 C212 14 242 38 242 76 C242 148 130 222 130 222 Z"
-                    fill="#fff9fa" stroke="#c8963e" stroke-width="2.5"/>
+                    fill="url(#raniHeartFill)" stroke="#f59e0b" stroke-width="3.5"/>
             </svg>
-            <div class="revealed-date-text">
+            <div class="revealed-date-text dhak-dhak-date" aria-label="09 February 2027">
               <span class="r-day">09</span>
               <span class="r-month">FEBRUARY</span>
               <span class="r-year">2027</span>
@@ -255,9 +270,14 @@
         </div>
 
         <div class="heart-sync-box">
-          <button type="button" class="heart-sync-btn" id="heartSyncBtn">
-            <span class="heart-pulse-icon">♥</span> Send Love
-          </button>
+          <div class="love-share-row">
+            <button type="button" class="heart-sync-btn" id="heartSyncBtn">
+              <span class="heart-pulse-icon">♥</span> Send Love
+            </button>
+            <button type="button" class="whatsapp-share-btn" id="whatsappShareBtn">
+              💬 Share on WhatsApp
+            </button>
+          </div>
           <p class="heart-sync-count" id="heartSyncCount">0 Hearts Sent to Shubh &amp; Tripti</p>
         </div>
       </div>
@@ -498,7 +518,7 @@
           </div>
           <div class="blessing-group">
             <span class="b-role">WARMEST INVITATION BY</span>
-            <p class="b-names">Sachdeva Family &bull; Aarchik Sachdeva</p>
+            <p class="b-names">Grover Family &bull; Sachdeva Family</p>
           </div>
         </div>
 
@@ -510,7 +530,7 @@
             <div class="envelope-card-letter">
               <span class="letter-tag">✦ AASHIRWAD CARD ✦</span>
               <p id="lifafaBlessingText">
-                “May Shubh &amp; Tripti’s journey be filled with grace, joy &amp; togetherness — Sachdeva Family”
+                “May Shubh &amp; Tripti’s journey be filled with grace, joy &amp; togetherness — Grover Family”
               </p>
             </div>
             <p class="envelope-prompt" id="envelopePrompt">TAP TO OPEN SHAGUN LIFAFA ✨</p>
@@ -527,7 +547,7 @@
               <span>— Shubh Diamonds</span>
             </div>
             <div class="wish-note">
-              <p>“Heartiest congratulations to Sachdeva &amp; Grover families!”</p>
+              <p>“Heartiest congratulations to Grover Family &amp; Sachdeva Family!”</p>
               <span>— Star Linkage &amp; Star Junction</span>
             </div>
           </div>
@@ -618,14 +638,14 @@
 
             <div class="travel-vcard-strip">
               <div class="jhalawar-weather-pill">
-                R.S.V.P.: <strong>Shubh Diamonds • Star Linkage • Star Junction</strong>
+                Hosted by <strong>Grover Family</strong> • R.S.V.P.: <strong>Shubh Diamonds • Star Linkage</strong>
               </div>
               <button type="button" id="saveVcardBtn" class="vcard-btn">
                 📇 Save Wedding Event Contact (.vcf)
               </button>
             </div>
 
-            <p class="rsvp-family-sign">With Warm Regards &bull; <strong>Sachdeva Family</strong></p>
+            <p class="rsvp-family-sign">With Warm Regards &bull; <strong>Grover Family</strong></p>
           </form>
         </div>
       </div>
@@ -662,76 +682,8 @@
         </div>
       </div>
 
-      <p class="footer-credit">✦ Sachdeva Family &bull; Ghaziabad ✦</p>
+      <p class="footer-credit">✦ Grover Family &bull; Ghaziabad ✦</p>
     </footer>
-
-    <!-- AURUM_SUITE_BODY_START -->
-<section id="aurum-luxury-suite" class="aurum-suite aurum-grain" aria-label="7-Star Royal Wedding Suite">
-      <div class="aurum-topbar">
-        <span id="aurum-guest-greeting" class="aurum-greeting">✦ Royal Welcome, Honoured Guest</span>
-        <div class="aurum-actions">
-          <button type="button" id="aurum-audio-btn" class="aurum-btn">Song: Off</button>
-          <button type="button" id="aurum-print-btn" class="aurum-btn">Keepsake Mode</button>
-        </div>
-      </div>
-
-      <div class="aurum-crest-card">
-        <div id="aurum-wax-seal" class="aurum-wax-seal" role="button" tabindex="0" aria-label="Break Wax Seal">
-          <span>S&amp;T</span>
-          <small>BREAK SEAL</small>
-        </div>
-        <p id="aurum-teaser" class="aurum-teaser">Champagne-ivory arches, brass diyas &amp; velvet nights at The Aurum.</p>
-        <div id="aurum-countdown" class="aurum-countdown">Loading countdown...</div>
-        <p id="aurum-story-cue" class="aurum-story-cue">Story Cue: Aashirwad at Kavi Nagar → Royal Pheras at The Aurum.</p>
-        <div class="aurum-hashtag-row">
-          <button type="button" id="aurum-hashtag-btn" class="aurum-btn aurum-gold">Copy #ShubhKiTripti</button>
-          <button type="button" id="aurum-story-btn" class="aurum-btn">9:16 Story Card</button>
-          <button type="button" id="aurum-keepsake-btn" class="aurum-btn">Save Postcard</button>
-        </div>
-      </div>
-
-      <div class="aurum-filters" role="tablist" aria-label="Event Filter">
-        <button type="button" class="aurum-filter active" data-filter="all">All Chapters</button>
-        <button type="button" class="aurum-filter" data-filter="family">Family</button>
-        <button type="button" class="aurum-filter" data-filter="rituals">Haldi &amp; Mehendi</button>
-        <button type="button" class="aurum-filter" data-filter="shaadi">Shaadi</button>
-      </div>
-
-      <div class="aurum-chapters" id="aurum-chapters"></div>
-
-      <div class="aurum-polaroid-strip" id="aurum-polaroids">
-        <div class="aurum-polaroid">“First glance &amp; family blessings.”<span>— Kavi Nagar</span></div>
-        <div class="aurum-polaroid">“Golden pheras &amp; velvet toasts.”<span>— The Aurum</span></div>
-      </div>
-
-      <div class="aurum-grid-2">
-        <div class="aurum-panel">
-          <h3>Concierge &amp; Hosts Directory</h3>
-          <p><strong>Venue:</strong> The Aurum, Raj Nagar Ext., Ghaziabad</p>
-          <p><strong>Valet &amp; Landmark:</strong> Near NH-58 Gate • <button type="button" id="aurum-landmark-btn" class="aurum-mini-btn">Copy Pin</button></p>
-          <p><strong>Hosts:</strong> Sachdeva &amp; Grover Family</p>
-          <div class="aurum-swatches" aria-label="Dress Code Swatches">
-            <span class="aurum-swatch" style="background:#fff6e5" title="Ivory"></span>
-            <span class="aurum-swatch" style="background:#e6c172" title="Champagne Gold"></span>
-            <span class="aurum-swatch" style="background:#6e1423" title="Royal Maroon"></span>
-            <span class="aurum-swatch" style="background:#1f4d3a" title="Emerald"></span>
-          </div>
-          <button type="button" id="aurum-ics-btn" class="aurum-btn">Add Wedding (.ics)</button>
-        </div>
-
-        <div class="aurum-panel">
-          <h3>Live Reaction Chips &amp; RSVP Note</h3>
-          <div class="aurum-reactions">
-            <button type="button" class="aurum-chip" data-react="Coming with Family">Coming with Family</button>
-            <button type="button" class="aurum-chip" data-react="Can't Wait for Shaadi">Can't Wait for Shaadi</button>
-            <button type="button" class="aurum-chip" data-react="Blessings from Afar">Blessings from Afar</button>
-          </div>
-          <input id="aurum-rsvp-note" class="aurum-input" type="text" placeholder="Dietary (Jain/Veg), plus-one, or arrival slot..." />
-          <button type="button" id="aurum-rsvp-copy-btn" class="aurum-btn aurum-gold">Copy RSVP Note</button>
-        </div>
-      </div>
-    </section>
-<!-- AURUM_SUITE_BODY_END -->
   </div>
 
   <!-- Full-Screen Velvet Lightbox Modal -->
@@ -745,6 +697,6 @@
 
   <script src="script.js" defer></script>
 
-<audio id="aurum-audio" src="song.mp3" preload="auto" loop></audio>
+  <audio id="aurum-audio" src="song.mp3" preload="auto" loop></audio>
 </body>
 </html>
