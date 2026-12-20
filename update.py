@@ -265,7 +265,30 @@ def patch_style_css() -> None:
 }}
 """
     if marker not in css:
-        path.write_text(css.rstrip() + "\n\n" + addition, encoding="utf-8")
+        css = css.rstrip() + "\n\n" + addition
+
+    scroll_marker = "/* AURUM_HERO_SCROLL_CUE_FIX */"
+    scroll_fix = f"""{scroll_marker}
+.hero-section {{
+  height: 100vh;
+  height: 100dvh;
+  min-height: 540px;
+  overflow: clip;
+  margin-bottom: 14px;
+}}
+
+.scroll-cue {{
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+}}
+"""
+    if scroll_marker not in css:
+        css = css.rstrip() + "\n\n" + scroll_fix
+
+    path.write_text(css, encoding="utf-8")
 
 
 def verify_script_syntax(path: Path) -> None:

@@ -1105,3 +1105,20 @@ img {
 .instagram-standalone-btn:active {
   transform: scale(0.98);
 }
+
+/* AURUM_HERO_SCROLL_CUE_FIX */
+.hero-section {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 540px;
+  overflow: clip;
+  margin-bottom: 14px;
+}
+
+.scroll-cue {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+}
