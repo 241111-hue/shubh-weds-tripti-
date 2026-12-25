@@ -239,6 +239,33 @@ def polish_photo_caption(html: str) -> str:
     return html
 
 
+def apply_card_timing_tweaks(html: str) -> str:
+    # 1. Remove the line right under 7 FEBRUARY 2027 (Bhaat & Mehendi)
+    html = re.sub(
+        r"(7\s+FEBRUARY\s+2027\s*</[^>]+>\s*)<[^>]+>.*?MEHENDI.*?</[^>]+>",
+        r"\1",
+        html,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+
+    # 2. Remove the line right under 8 FEBRUARY 2027 (Haldi, Ghadoli & Dholki)
+    html = re.sub(
+        r"(8\s+FEBRUARY\s+2027\s*</[^>]+>\s*)<[^>]+>.*?(?:NOON|DHOLKI).*?</[^>]+>",
+        r"\1",
+        html,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+
+    # 3. Update Sagan Ceremony timing line
+    html = re.sub(
+        r"5:30\s*PM\s*(?:&bull;|•|·)\s*DINNER\s*8:00\s*PM\s*ONWARDS",
+        "5:30 PM &bull; 8:00 PM DINNER ONWARDS",
+        html,
+        flags=re.IGNORECASE,
+    )
+    return html
+
+
 def patch_index_html(banner_file: str, base_url: str) -> None:
     path = BASE / "index.html"
     html = backup_file(path)
@@ -316,7 +343,7 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
     # 3. Sagan Ceremony time & venue
     html = re.sub(
         r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-05"[^>]*>.*?<p class="event-time">).*?(</p>)',
-        r"\g<1>5:30 PM &bull; DINNER 8:00 PM ONWARDS\2",
+        r"\g<1>5:30 PM &bull; 8:00 PM DINNER ONWARDS\2",
         html,
         count=1,
         flags=re.DOTALL,
@@ -413,6 +440,9 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
 
     # 12. Polish photo caption
     html = polish_photo_caption(html)
+
+    # 13. Remove duplicate/clipped lines under 7 & 8 Feb and normalize Sagan timing
+    html = apply_card_timing_tweaks(html)
 
     html = strip_and_replace_phones(html)
     path.write_text(html, encoding="utf-8")
