@@ -217,17 +217,25 @@ document.addEventListener('DOMContentLoaded', () => {
   const waxSealBtn = document.getElementById('waxSealBtn');
   const skipBtn = document.getElementById('skipBtn');
 
+  if (gateOverlay && !gateOverlay.classList.contains('opened') && !gateOverlay.classList.contains('gate-hidden')) {
+    document.body.classList.add('gate-locked');
+  }
+
   function openRoyalGate() {
     if (!gateOverlay || gateOverlay.classList.contains('opening')) return;
     startWeddingMusic();
     spawnFallingPetals(18, true);
     gateOverlay.classList.add('opening');
-    setTimeout(() => gateOverlay.classList.add('opened'), 1550);
+    setTimeout(() => {
+      gateOverlay.classList.add('opened');
+      document.body.classList.remove('gate-locked');
+    }, 1550);
   }
   waxSealBtn?.addEventListener('click', openRoyalGate);
   gateOverlay?.addEventListener('click', openRoyalGate);
   skipBtn?.addEventListener('click', () => {
     gateOverlay?.classList.add('gate-hidden');
+    document.body.classList.remove('gate-locked');
     document.getElementById('formalInvite')?.scrollIntoView({ behavior: 'smooth' });
   });
 
