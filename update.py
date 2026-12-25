@@ -19,7 +19,7 @@ CONTACT_PHONE_DISPLAY = "+91 99108 88417"
 CONTACT_PHONE_WA = "919910888417"
 INSTAGRAM_URL = "https://www.instagram.com/triptikeshubhdin?dmpr=d29lbzRwNjBmejd2"
 TARGET_HASHTAG = "#triptikeshubhdin"
-TARGET_VENUE = "The Continental By Red Carpet"
+TARGET_VENUE = "Crystal Hall by Red Carpets Continental"
 
 
 def detect_banner_file() -> str:
@@ -35,6 +35,14 @@ def detect_banner_file() -> str:
         if (BASE / candidate).exists():
             return candidate
     return "Banner.jpeg"
+
+
+def detect_image_file(stem: str, default_ext: str) -> str:
+    for ext in (default_ext, ".jpg", ".jpeg", ".png", ".webp"):
+        candidate = f"{stem}{ext}"
+        if (BASE / candidate).exists():
+            return candidate
+    return f"{stem}{default_ext}"
 
 
 def backup_file(path: Path) -> str:
@@ -77,6 +85,20 @@ def remove_unwanted_sections(html: str) -> str:
     html = re.sub(
         r'\s*(?:<!--[^>]*POSTCARD FOOTER[^>]*-->\s*)?<footer[^>]*class=["\'][^"\']*postcard-footer[^"\']*["\'][^>]*>.*?</footer>',
         "",
+        html,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+    # Remove Our Story section & its preceding lotus divider
+    html = re.sub(
+        r'(?:\s*<div class="lotus-divider"[^>]*>.*?</div>)?\s*<!--[^>]*OUR STORY[^>]*-->\s*<section[^>]*class=["\'][^"\']*story-section[^"\']*["\'][^>]*>.*?</section>',
+        "",
+        html,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+    # Remove Royal Shagun Envelope / Lifafa block
+    html = re.sub(
+        r'\s*<div class="shagun-lifafa-section"[^>]*>.*?</div>\s*(?=<div class="aashirwad-wall-box")',
+        "\n\n        ",
         html,
         flags=re.DOTALL | re.IGNORECASE,
     )
@@ -155,12 +177,6 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
     html = remove_unwanted_sections(html)
     html = shift_wo_below(html)
     html = html.replace("#ShubhKiTripti", TARGET_HASHTAG).replace("#shubhkitripti", TARGET_HASHTAG)
-    html = re.sub(
-        r"CRYSTAL\s+HALL\s+BY\s+RED\s+CARPETS?",
-        TARGET_VENUE.upper(),
-        html,
-        flags=re.IGNORECASE,
-    )
     html = ensure_standalone_instagram_button(html)
     html = (
         html.replace("Sachdeva &amp; Grover Family", "Grover Family")
@@ -168,7 +184,7 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
         .replace("Grover Family &bull; Sachdeva Family", "Grover Family")
     )
 
-    # Requested 4 updates only:
+    # Requested updates:
     # 1. Warmest Invitation By & Lifafa blessing text: Grover Family -> Sachdeva Family
     html = re.sub(
         r'(<span class="b-role">WARMEST INVITATION BY</span>\s*<p class="b-names">)Grover Family(</p>)',
@@ -183,7 +199,39 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
         flags=re.DOTALL | re.IGNORECASE,
     )
 
-    # 2. Bhaat & Mehendi date -> 7 FEBRUARY 2027
+    # 2. Paath date -> 2 FEBRUARY 2027
+    html = re.sub(
+        r'(<div class="event-card[^"]*"[^>]*data-event-date=")2027-01-26("[^>]*>.*?<p class="event-date">).*?(</p>)',
+        lambda m: f"{m.group(1)}2027-02-02{m.group(2)}2 FEBRUARY 2027{m.group(3)}",
+        html,
+        count=1,
+        flags=re.DOTALL,
+    )
+    html = re.sub(
+        r'(<div class="event-status-badge"[^>]*data-date=")2027-01-26("[^>]*data-label=")26 JAN("[^>]*>).*?(</div>)',
+        lambda m: f"{m.group(1)}2027-02-02{m.group(2)}02 FEB{m.group(3)}UPCOMING &bull; 02 FEB{m.group(4)}",
+        html,
+        count=1,
+        flags=re.DOTALL,
+    )
+
+    # 3. Sagan Ceremony time & venue
+    html = re.sub(
+        r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-05"[^>]*>.*?<p class="event-time">).*?(</p>)',
+        r"\g<1>5:30 PM ONWARDS &bull; DINNER 8:00 PM ONWARDS\2",
+        html,
+        count=1,
+        flags=re.DOTALL,
+    )
+    html = re.sub(
+        r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-05"[^>]*>.*?<h4 class="venue-name">).*?(</h4>)',
+        rf"\g<1>{TARGET_VENUE.upper()}\2",
+        html,
+        count=1,
+        flags=re.DOTALL,
+    )
+
+    # 4. Bhaat & Mehendi date -> 7 FEBRUARY 2027
     html = re.sub(
         r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-07"[^>]*>.*?<p class="event-date">).*?(</p>)',
         r"\g<1>7 FEBRUARY 2027\2",
@@ -192,7 +240,7 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
         flags=re.DOTALL,
     )
 
-    # 3. Haldi, Ghadoli & Dholki date -> 8 FEBRUARY 2027
+    # 5. Haldi, Ghadoli & Dholki date -> 8 FEBRUARY 2027
     html = re.sub(
         r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-08"[^>]*>.*?<p class="event-date">).*?(</p>)',
         r"\g<1>8 FEBRUARY 2027\2",
@@ -201,14 +249,57 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
         flags=re.DOTALL,
     )
 
-    # 4. Caricature image -> Caricature.png
+    # 6. Wedding timings -> Sehrabandi 2:00 PM, Ghudchadhi 3:00 PM
+    html = re.sub(
+        r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-09"[^>]*>.*?<strong>SEHRABANDI:</strong>\s*)[^<]+(</div>)',
+        r"\g<1>2:00 PM\2",
+        html,
+        count=1,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+    html = re.sub(
+        r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-09"[^>]*>.*?<strong>GHUDCHADHI:</strong>\s*)[^<]+(</div>)',
+        r"\g<1>3:00 PM\2",
+        html,
+        count=1,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+
+    # 7. Caricature image (keep same name/path, auto-detect actual extension if present)
+    caricature_file = detect_image_file("Caricature", ".png")
     html = re.sub(
         r'(<div class="caricature-frame">\s*<img\s+src=")[^"]+(")',
-        r"\g<1>Caricature.png\2",
+        rf"\g<1>{caricature_file}\2",
         html,
         count=1,
         flags=re.DOTALL,
     )
+
+    # 8. 4-pic carousel -> 1, 2, 3, 15 (auto-detect actual extension if present)
+    carousel_stems = ("1", "2", "3", "15")
+    carousel_match = re.search(
+        r'(<div class="carousel-track" id="carouselTrack">)(.*?)(</div>\s*</div>\s*<div class="carousel-dots")',
+        html,
+        flags=re.DOTALL,
+    )
+    if carousel_match:
+        track_inner = carousel_match.group(2)
+        slide_matches = list(re.finditer(r'(<div class="photo-slide"[^>]*>.*?<img\s+src=")[^"]+(")', track_inner, flags=re.DOTALL))
+        if len(slide_matches) == 4:
+            rebuilt = []
+            last_end = 0
+            for idx, m in enumerate(slide_matches):
+                stem = carousel_stems[idx]
+                actual_file = detect_image_file(stem, ".jpg")
+                rebuilt.append(track_inner[last_end:m.start(1)])
+                rebuilt.append(f"{m.group(1)}{actual_file}{m.group(2)}")
+                last_end = m.end(0)
+            rebuilt.append(track_inner[last_end:])
+            html = (
+                html[:carousel_match.start(2)]
+                + "".join(rebuilt)
+                + html[carousel_match.end(2):]
+            )
 
     html = strip_and_replace_phones(html)
     path.write_text(html, encoding="utf-8")
@@ -317,7 +408,20 @@ def patch_script_js() -> None:
 
 
 def check_media_assets(banner_file: str) -> None:
-    for name in ("song.mp3", banner_file, "Caricature.png", "Caricature.jpeg"):
+    for name in (
+        "song.mp3",
+        banner_file,
+        "Caricature.png",
+        "Caricature.jpeg",
+        "1.jpg",
+        "1.jpeg",
+        "2.jpg",
+        "2.jpeg",
+        "3.jpg",
+        "3.jpeg",
+        "15.jpg",
+        "15.jpeg",
+    ):
         p = BASE / name
         print(f"[check] {name}: {'FOUND' if p.exists() else 'MISSING'}")
 

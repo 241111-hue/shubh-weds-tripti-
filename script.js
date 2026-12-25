@@ -433,7 +433,7 @@ document.addEventListener('DOMContentLoaded', () => {
       '#triptikeshubhdin',
       SHARE_INVITE_URL
     ].join('\n');
-    const waUrl = `https://wa.me/919910888417/919910888417/919910888417/919910888417/?text=${encodeURIComponent(shareText)}`;
+    const waUrl = `https://wa.me/919910888417/919910888417/919910888417/919910888417/919910888417/?text=${encodeURIComponent(shareText)}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
     showRoyalToast('Opening WhatsApp Share 💬');
   });
@@ -517,8 +517,8 @@ document.addEventListener('DOMContentLoaded', () => {
       `*Wishes:* ${msg || 'Heartiest Congratulations!'}`
     ];
     const waBase = RSVP_WHATSAPP_NUMBER
-      ? `https://wa.me/919910888417/919910888417/919910888417/919910888417/${RSVP_WHATSAPP_NUMBER}`
-      : 'https://wa.me/919910888417/919910888417/919910888417/919910888417/';
+      ? `https://wa.me/919910888417/919910888417/919910888417/919910888417/919910888417/${RSVP_WHATSAPP_NUMBER}`
+      : 'https://wa.me/919910888417/919910888417/919910888417/919910888417/919910888417/';
     window.open(`${waBase}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
     showRoyalToast('WhatsApp RSVP Ready ✨');
   });
