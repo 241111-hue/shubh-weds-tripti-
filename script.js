@@ -226,10 +226,13 @@ document.addEventListener('DOMContentLoaded', () => {
     startWeddingMusic();
     spawnFallingPetals(18, true);
     gateOverlay.classList.add('opening');
+
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.body.classList.remove('gate-locked');
+
     setTimeout(() => {
       gateOverlay.classList.add('opened');
-      document.body.classList.remove('gate-locked');
-    }, 1550);
+    }, 1150);
   }
   waxSealBtn?.addEventListener('click', openRoyalGate);
   gateOverlay?.addEventListener('click', openRoyalGate);
@@ -401,6 +404,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function openLightbox(src, caption) {
     if (!photoLightbox || !lightboxImg || !lightboxCaption) return;
+    lightboxImg.style.opacity = '1';
     lightboxImg.src = src;
     lightboxCaption.textContent = caption || '';
     photoLightbox.classList.add('open');
@@ -445,7 +449,8 @@ document.addEventListener('DOMContentLoaded', () => {
       '#triptikeshubhdin',
       SHARE_INVITE_URL
     ].join('\n');
-    const waUrl = `https://wa.me/919910888417${RSVP_WHATSAPP_NUMBER}?text=${encodeURIComponent(shareText)}`;
+    const cleanNum = RSVP_WHATSAPP_NUMBER.replace(/\D/g, '');
+    const waUrl = `https://wa.me/${cleanNum}?text=${encodeURIComponent(shareText)}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
     showRoyalToast('Opening WhatsApp Share 💬');
   });
@@ -528,20 +533,20 @@ document.addEventListener('DOMContentLoaded', () => {
       `*Guests:* ${guests}`,
       `*Wishes:* ${msg || 'Heartiest Congratulations!'}`
     ];
-    const waBase = RSVP_WHATSAPP_NUMBER
-      ? `https://wa.me/919910888417${RSVP_WHATSAPP_NUMBER}`
-      : 'https://wa.me/919910888417';
+    const cleanNum = RSVP_WHATSAPP_NUMBER.replace(/\D/g, '');
+    const waBase = cleanNum ? `https://wa.me/${cleanNum}` : 'https://wa.me/';
     window.open(`${waBase}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
     showRoyalToast('WhatsApp RSVP Ready ✨');
   });
 
   document.getElementById('saveVcardBtn')?.addEventListener('click', () => {
+    const cleanNum = RSVP_WHATSAPP_NUMBER.replace(/\D/g, '');
     const vcard = [
       'BEGIN:VCARD',
       'VERSION:3.0',
       'FN:Shubh & Tripti Royal Wedding',
       'ORG:Grover Family - Ghaziabad',
-      `TEL;TYPE=CELL:+${RSVP_WHATSAPP_NUMBER}`,
+      `TEL;TYPE=CELL:+${cleanNum}`,
       'ADR;TYPE=WORK:;;The Aurum, Raj Nagar Extension;Ghaziabad;Uttar Pradesh;;India',
       'END:VCARD'
     ].join('\r\n');
