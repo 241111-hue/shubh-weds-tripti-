@@ -1207,3 +1207,58 @@ html, body {
     box-shadow: 0 0 60px rgba(0, 0, 0, 0.5) !important;
   }
 }
+
+/* AURUM_EVENT_BOX_CONSISTENCY */
+.event-details-box,
+.event-meta-box {
+  background: #fdf1e7;
+  border: 1px solid rgba(198, 156, 109, 0.45);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 12px auto 14px;
+  text-align: center;
+  max-width: 92%;
+}
+
+.event-details-box p,
+.event-meta-box p {
+  margin: 5px 0;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.7px;
+  line-height: 1.45;
+  color: #5b232d;
+}
+
+/* AURUM_BLESSINGS_CARD_FIT */
+.app-shell > section,
+.blessings-section,
+.blessings-card,
+.blessing-card,
+.blessings-wrap {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* AURUM_CITY_JOURNEY_SEPARATION */
+.city-journey {
+  margin-bottom: 28px;
+  padding-bottom: 18px;
+  border-bottom: none;
+}
+
+/* AURUM_WEDDING_CARD_CLEAN_BG */
+.event-card.diya-glow-card,
+.event-card[data-event-date="2027-02-09"] {
+  margin-top: 22px;
+  background: var(--card-white) !important;
+  background-image: none !important;
+  animation: none !important;
+  box-shadow:
+    0 14px 36px rgba(122, 12, 36, 0.14),
+    inset 0 0 0 4px var(--card-white),
+    inset 0 0 0 5.5px rgba(216, 27, 96, 0.35) !important;
+}

@@ -22,6 +22,25 @@ TARGET_HASHTAG = "#triptikeshubhdin"
 TARGET_VENUE = "Crystal Hall by Red Carpets Continental"
 PHOTO_CAPTION = "Shubh &amp; Tripti • Forever Begins"
 
+SUNDERKAND_BOX_HTML = """<div class="event-details-box">
+  <p><strong>SUNDERKAND PAATH:</strong> 3:30 PM</p>
+  <p><strong>AARTI AND PRASAD:</strong> 7:00 PM ONWARDS</p>
+  <p><strong>HOSTED BY:</strong> SMT. SATYA RANI SACHDEVA</p>
+</div>"""
+
+SAGAN_BOX_HTML = """<div class="event-details-box">
+  <p><strong>SAGAN CEREMONY:</strong> 5:30 PM</p>
+  <p><strong>DINNER:</strong> 8:00 PM ONWARDS</p>
+  <p><strong>HOSTED BY:</strong> MRS. KAVITA &amp; MR. AJAY SACHDEVA</p>
+  <p><strong>EVENING:</strong> DRINKS, DANCE &amp; DINE</p>
+</div>"""
+
+HALDI_BOX_HTML = """<div class="wedding-sub-timings">
+  <div><strong>HALDI &amp; GHADOLI:</strong> 12:00 NOON (FOLLOWED BY LUNCH)</div>
+  <div><strong>DHOLKI NIGHT:</strong> 7:00 PM ONWARDS (FOLLOWED BY DINNER)</div>
+  <div><strong>VIBE:</strong> BANNE, TAPPE TE BOLIYAN &amp; DHOLKI</div>
+</div>"""
+
 
 def detect_banner_file() -> str:
     for candidate in (
@@ -90,7 +109,6 @@ def remove_div_by_class(html: str, class_name: str) -> str:
                 depth -= 1
                 if depth == 0:
                     end_pos = tm.end()
-                    # Trim trailing blank lines/spaces cleanly
                     start_pos = m.start()
                     while start_pos > 0 and html[start_pos - 1] in " \t":
                         start_pos -= 1
@@ -101,6 +119,35 @@ def remove_div_by_class(html: str, class_name: str) -> str:
         else:
             break
     return html
+
+
+def remove_divs_by_class_within(fragment: str, class_name: str) -> str:
+    pattern = re.compile(
+        rf'<div[^>]*class=["\'][^"\']*\b{re.escape(class_name)}\b[^"\']*["\'][^>]*>',
+        re.IGNORECASE,
+    )
+    while True:
+        m = pattern.search(fragment)
+        if not m:
+            break
+        depth = 1
+        pos = m.end()
+        tag_re = re.compile(r"</?div\b[^>]*>", re.IGNORECASE)
+        for tm in tag_re.finditer(fragment, pos):
+            if tm.group(0).startswith("</"):
+                depth -= 1
+                if depth == 0:
+                    end_pos = tm.end()
+                    start_pos = m.start()
+                    while start_pos > 0 and fragment[start_pos - 1] in " \t":
+                        start_pos -= 1
+                    fragment = fragment[:start_pos] + fragment[end_pos:]
+                    break
+            else:
+                depth += 1
+        else:
+            break
+    return fragment
 
 
 def remove_unwanted_sections(html: str) -> str:
@@ -119,18 +166,14 @@ def remove_unwanted_sections(html: str) -> str:
         html,
         flags=re.DOTALL | re.IGNORECASE,
     )
-    # Remove Our Story section (with or without comment) + adjacent lotus divider
     html = re.sub(
         r'(?:<!--[^>]*OUR STORY[^>]*-->\s*)?<section[^>]*class=["\'][^"\']*story-section[^"\']*["\'][^>]*>.*?</section>\s*(?:<div class="lotus-divider"[^>]*>.*?</div>\s*)?',
         "",
         html,
         flags=re.DOTALL | re.IGNORECASE,
     )
-    # Remove Royal Shagun Envelope / Lifafa block
     html = remove_div_by_class(html, "shagun-lifafa-section")
-    # Remove Royal Aashirwad Wall
     html = remove_div_by_class(html, "aashirwad-wall-box")
-    # Remove "Cordially Inviting — Our Dear Family & Friends" pill
     html = remove_div_by_class(html, "guest-personal-pill")
     return html
 
@@ -173,14 +216,12 @@ def ensure_standalone_instagram_button(html: str) -> str:
 def fix_onwards_in_timing(html: str) -> str:
     def _clean(m: re.Match) -> str:
         inner = m.group(1)
-        # Preserve "(FOLLOWED BY PRASAD)" placement before ONWARDS
         inner = re.sub(
             r"3:30\s*PM\s*\(FOLLOWED\s*BY\s*PRASAD\)\s*ONWARDS",
             "3:30 PM ONWARDS (FOLLOWED BY PRASAD)",
             inner,
             flags=re.IGNORECASE,
         )
-        # Remove duplicate ONWARDS before bullets while keeping the final ONWARDS
         inner = re.sub(
             r"\bONWARDS\b\s*(?=(?:&bull;|•)\s*DINNER)",
             "",
@@ -193,7 +234,6 @@ def fix_onwards_in_timing(html: str) -> str:
 
     html = re.sub(r'<p class="event-time">(.*?)</p>', _clean, html, flags=re.DOTALL | re.IGNORECASE)
 
-    # Deduplicate ONWARDS across ceremony lines inside any event card / details box
     def _clean_lines(m: re.Match) -> str:
         block = m.group(0)
         matches = list(re.finditer(r"\bONWARDS\b", block, flags=re.IGNORECASE))
@@ -220,6 +260,47 @@ def fix_onwards_in_timing(html: str) -> str:
 
 
 def fix_broken_bhaat_div(html: str) -> str:
+    html = re.sub(
+        r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-08"[^>]*>\s*<div class="timeline-node">❖)(\s*<h3 class="event-script">)',
+        r'\1</div>\2',
+        html,
+        count=1,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+
+    html = re.sub(
+        r'(<p class="event-date">7 FEBRUARY 2027</p>\s*)(?:<p class="event-time">.*?</p>\s*)?(?:7:00 PM ONWARDS</div>\s*)?(?:<div><strong>HOSTED BY:</strong>.*?</div>\s*)?(?:<div><strong>EVENING:</strong>.*?</div>\s*)?</div>\s*',
+        r'\1\n          <div class="wedding-sub-timings">\n            <div><strong>BHAAT CEREMONY:</strong> 5:00 PM</div>\n            <div><strong>MEHENDI CEREMONY:</strong> 7:00 PM ONWARDS</div>\n            <div><strong>HOSTED BY:</strong> AARCHIK SACHDEVA</div>\n            <div><strong>EVENING:</strong> DRINKS, DANCE &amp; DINE</div>\n          </div>\n\n          ',
+        html,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+
+    def _clean_haldi_card(m: re.Match) -> str:
+        open_tag, body, end_marker = m.group(1), m.group(2), m.group(3)
+        body = remove_divs_by_class_within(body, "wedding-sub-timings")
+        body = re.sub(
+            r'<(?:div|p)[^>]*>\s*(?:<strong>)?(?:HALDI\s*&amp;\s*GHADOLI|DHOLKI NIGHT|VIBE):.*?</(?:div|p)>\s*',
+            "",
+            body,
+            flags=re.IGNORECASE | re.DOTALL,
+        )
+        body = re.sub(r"(?:\s*</div>)+", "", body)
+        date_pat = re.compile(r'(<p class="event-date">.*?</p>)', re.DOTALL | re.IGNORECASE)
+        indented = "\n          " + HALDI_BOX_HTML.replace("\n", "\n          ") + "\n\n          "
+        if date_pat.search(body):
+            body = date_pat.sub(rf"\1{indented}", body, count=1)
+        else:
+            body = indented + body
+        return f"{open_tag}{body}{end_marker}"
+
+    html = re.sub(
+        r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-08"[^>]*>)(.*?)(<div class="event-art-frame\b|<img\b|<div class="venue-block\b)',
+        _clean_haldi_card,
+        html,
+        count=1,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+
     return re.sub(
         r'(<div class="wedding-sub-timings">\s*)'
         r'<div><strong>BHAAT CEREMONY:</strong>\s*([^<]+?)\s*<div><strong>MEHENDI CEREMONY:</strong>\s*([^<]+?)</div>',
@@ -239,30 +320,48 @@ def polish_photo_caption(html: str) -> str:
     return html
 
 
+def _replace_card_timing_with_box(html: str, date_attr: str, box_html: str) -> str:
+    card_pat = re.compile(
+        rf'(<div class="event-card[^"]*"[^>]*data-event-date="{re.escape(date_attr)}"[^>]*>)(.*?)(<div class="venue-block\b)',
+        re.DOTALL | re.IGNORECASE,
+    )
+
+    def _patch_card(m: re.Match) -> str:
+        open_tag, body, venue_tag = m.group(1), m.group(2), m.group(3)
+        body = remove_divs_by_class_within(body, "event-details-box")
+        body = re.sub(r'<p class="event-time">.*?</p>\s*', "", body, flags=re.DOTALL | re.IGNORECASE)
+        date_pat = re.compile(r'(<p class="event-date">.*?</p>)', re.DOTALL | re.IGNORECASE)
+        indented = "\n\n          " + box_html.replace("\n", "\n          ") + "\n\n          "
+        if date_pat.search(body):
+            body = date_pat.sub(rf"\1{indented}", body, count=1)
+        else:
+            body = indented + body
+        return f"{open_tag}{body}{venue_tag}"
+
+    return card_pat.sub(_patch_card, html, count=1)
+
+
 def apply_card_timing_tweaks(html: str) -> str:
-    # 1. Remove the line right under 7 FEBRUARY 2027 (Bhaat & Mehendi)
     html = re.sub(
-        r"(7\s+FEBRUARY\s+2027\s*</[^>]+>\s*)<[^>]+>.*?MEHENDI.*?</[^>]+>",
+        r'(7\s+FEBRUARY\s+2027\s*</p>\s*)<p[^>]*class="[^"]*(?:sub|subtitle|timing)[^"]*"[^>]*>.*?</p>',
         r"\1",
         html,
         flags=re.IGNORECASE | re.DOTALL,
     )
-
-    # 2. Remove the line right under 8 FEBRUARY 2027 (Haldi, Ghadoli & Dholki)
     html = re.sub(
-        r"(8\s+FEBRUARY\s+2027\s*</[^>]+>\s*)<[^>]+>.*?(?:NOON|DHOLKI).*?</[^>]+>",
+        r'(8\s+FEBRUARY\s+2027\s*</p>\s*)<p[^>]*class="[^"]*(?:sub|subtitle|timing)[^"]*"[^>]*>.*?</p>',
         r"\1",
         html,
         flags=re.IGNORECASE | re.DOTALL,
     )
-
-    # 3. Update Sagan Ceremony timing line
     html = re.sub(
         r"5:30\s*PM\s*(?:&bull;|•|·)\s*DINNER\s*8:00\s*PM\s*ONWARDS",
         "5:30 PM &bull; 8:00 PM DINNER ONWARDS",
         html,
         flags=re.IGNORECASE,
     )
+    html = _replace_card_timing_with_box(html, "2027-02-02", SUNDERKAND_BOX_HTML)
+    html = _replace_card_timing_with_box(html, "2027-02-05", SAGAN_BOX_HTML)
     return html
 
 
@@ -281,7 +380,7 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
     )
 
     head_meta = f"""
-  <meta name="description" content="Together with Grover Family, celebrate Shubh &amp; Tripti on 9 February 2027 at The Aurum, Ghaziabad. {TARGET_HASHTAG}" />
+  <meta name="description" content="Together with Sachdeva Family, celebrate Shubh &amp; Tripti on 9 February 2027 at The Aurum, Ghaziabad. {TARGET_HASHTAG}" />
   <link rel="canonical" href="{og_url}" />
   <meta property="og:type" content="website" />{og_url_tag}
   <meta property="og:site_name" content="Royal Wedding Invitation" />
@@ -305,12 +404,11 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
     html = html.replace("#ShubhKiTripti", TARGET_HASHTAG).replace("#shubhkitripti", TARGET_HASHTAG)
     html = ensure_standalone_instagram_button(html)
     html = (
-        html.replace("Sachdeva &amp; Grover Family", "Grover Family")
-        .replace("Sachdeva & Grover Family", "Grover Family")
-        .replace("Grover Family &bull; Sachdeva Family", "Grover Family")
+        html.replace("Sachdeva &amp; Grover Family", "Sachdeva Family")
+        .replace("Sachdeva & Grover Family", "Sachdeva Family")
+        .replace("Grover Family &bull; Sachdeva Family", "Sachdeva Family")
     )
 
-    # 1. Warmest Invitation By & Lifafa blessing text: Grover Family -> Sachdeva Family
     html = re.sub(
         r'(<span class="b-role">WARMEST INVITATION BY</span>\s*<p class="b-names">)Grover Family(</p>)',
         r"\1Sachdeva Family\2",
@@ -324,7 +422,6 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
         flags=re.DOTALL | re.IGNORECASE,
     )
 
-    # 2. Paath date -> 2 FEBRUARY 2027
     html = re.sub(
         r'(<div class="event-card[^"]*"[^>]*data-event-date=")2027-01-26("[^>]*>.*?<p class="event-date">).*?(</p>)',
         lambda m: f"{m.group(1)}2027-02-02{m.group(2)}2 FEBRUARY 2027{m.group(3)}",
@@ -340,14 +437,6 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
         flags=re.DOTALL,
     )
 
-    # 3. Sagan Ceremony time & venue
-    html = re.sub(
-        r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-05"[^>]*>.*?<p class="event-time">).*?(</p>)',
-        r"\g<1>5:30 PM &bull; 8:00 PM DINNER ONWARDS\2",
-        html,
-        count=1,
-        flags=re.DOTALL,
-    )
     html = re.sub(
         r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-05"[^>]*>.*?<h4 class="venue-name">).*?(</h4>)',
         rf"\g<1>{TARGET_VENUE.upper()}\2",
@@ -356,7 +445,6 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
         flags=re.DOTALL,
     )
 
-    # 4. Bhaat & Mehendi date -> 7 FEBRUARY 2027
     html = re.sub(
         r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-07"[^>]*>.*?<p class="event-date">).*?(</p>)',
         r"\g<1>7 FEBRUARY 2027\2",
@@ -365,7 +453,6 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
         flags=re.DOTALL,
     )
 
-    # 5. Haldi, Ghadoli & Dholki date -> 8 FEBRUARY 2027
     html = re.sub(
         r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-08"[^>]*>.*?<p class="event-date">).*?(</p>)',
         r"\g<1>8 FEBRUARY 2027\2",
@@ -374,7 +461,6 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
         flags=re.DOTALL,
     )
 
-    # 6. Wedding timings -> Sehrabandi 2:00 PM, Ghudchadhi 3:00 PM
     html = re.sub(
         r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-09"[^>]*>.*?<strong>SEHRABANDI:</strong>\s*)[^<]+(</div>)',
         r"\g<1>2:00 PM\2",
@@ -390,7 +476,6 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
         flags=re.DOTALL | re.IGNORECASE,
     )
 
-    # 7. Caricature image (keep same name/path, auto-detect actual extension if present)
     caricature_file = detect_image_file("Caricature", ".jpeg")
     html = re.sub(
         r'(<div class="caricature-frame">\s*<img\s+src=")[^"]+(")',
@@ -400,7 +485,6 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
         flags=re.DOTALL,
     )
 
-    # 8. Carousel -> keep only 1st photo (1.jpeg), remove the other 3 slides & dots
     first_photo = detect_image_file("1", ".jpeg")
     track_match = re.search(
         r'(<div class="carousel-track" id="carouselTrack">)(.*?)(</div>\s*</div>)',
@@ -420,7 +504,6 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
             + html[track_match.end(2) :]
         )
     html = remove_div_by_class(html, "carousel-dots")
-    # Clean duplicate closing div after carousel-wrapper if present
     html = re.sub(
         r'(<div class="carousel-wrapper" id="carouselWrapper">.*?</div>\s*</div>)\s*</div>',
         r"\1",
@@ -429,19 +512,10 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
         flags=re.DOTALL,
     )
 
-    # 9. Remove UPCOMING / CELEBRATION status badges on all event cards
     html = re.sub(r'\s*<div class="event-status-badge"[^>]*>.*?</div>', "", html, flags=re.DOTALL)
-
-    # 10. Keep ONWARDS only once at the end of event timing lines
     html = fix_onwards_in_timing(html)
-
-    # 11. Fix broken nested div in Bhaat & Mehendi timings
     html = fix_broken_bhaat_div(html)
-
-    # 12. Polish photo caption
     html = polish_photo_caption(html)
-
-    # 13. Remove duplicate/clipped lines under 7 & 8 Feb and normalize Sagan timing
     html = apply_card_timing_tweaks(html)
 
     html = strip_and_replace_phones(html)
@@ -507,6 +581,32 @@ def patch_style_css() -> None:
 """
     if marker not in css:
         css = css.rstrip() + "\n\n" + addition
+
+    box_marker = "/* AURUM_EVENT_BOX_CONSISTENCY */"
+    box_fix = f"""{box_marker}
+.event-details-box,
+.event-meta-box {{
+  background: #fdf1e7;
+  border: 1px solid rgba(198, 156, 109, 0.45);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 12px auto 14px;
+  text-align: center;
+  max-width: 92%;
+}}
+
+.event-details-box p,
+.event-meta-box p {{
+  margin: 5px 0;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.7px;
+  line-height: 1.45;
+  color: #5b232d;
+}}
+"""
+    if box_marker not in css:
+        css = css.rstrip() + "\n\n" + box_fix
 
     scroll_marker = "/* AURUM_HERO_SCROLL_CUE_FIX */"
     scroll_fix = f"""{scroll_marker}
@@ -600,6 +700,23 @@ html, body {{
     if card_fit_marker not in css:
         css = css.rstrip() + "\n\n" + card_fit_fix
 
+    blessings_marker = "/* AURUM_BLESSINGS_CARD_FIT */"
+    blessings_fix = f"""{blessings_marker}
+.app-shell > section,
+.blessings-section,
+.blessings-card,
+.blessing-card,
+.blessings-wrap {{
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}}
+"""
+    if blessings_marker not in css:
+        css = css.rstrip() + "\n\n" + blessings_fix
+
     card_shell_marker = "/* AURUM_INVITE_CARD_SHELL */"
     card_shell_fix = f"""{card_shell_marker}
 @media (min-width: 640px) {{
@@ -620,12 +737,30 @@ html, body {{
   }}
 }}
 """
-    # Replace any older cramped AURUM_INVITE_CARD_SHELL block if present
     old_shell_pat = re.compile(r"/\* AURUM_INVITE_CARD_SHELL \*/.*?(?=\n/\*|\Z)", re.DOTALL)
     if old_shell_pat.search(css):
         css = old_shell_pat.sub(card_shell_fix.strip(), css, count=1)
     else:
         css = css.rstrip() + "\n\n" + card_shell_fix
+
+    glow_fix_marker = "/* AURUM_WEDDING_CARD_CLEAN_BG */"
+    glow_fix = f"""{glow_fix_marker}
+.event-card.diya-glow-card,
+.event-card[data-event-date="2027-02-09"] {{
+  background: var(--card-white) !important;
+  background-image: none !important;
+  animation: none !important;
+  box-shadow:
+    0 14px 36px rgba(122, 12, 36, 0.14),
+    inset 0 0 0 4px var(--card-white),
+    inset 0 0 0 5.5px rgba(216, 27, 96, 0.35) !important;
+}}
+"""
+    old_glow_pat = re.compile(r"/\* AURUM_WEDDING_CARD_CLEAN_BG \*/.*?(?=\n/\*|\Z)", re.DOTALL)
+    if old_glow_pat.search(css):
+        css = old_glow_pat.sub(glow_fix.strip(), css, count=1)
+    else:
+        css = css.rstrip() + "\n\n" + glow_fix
 
     path.write_text(css, encoding="utf-8")
 
