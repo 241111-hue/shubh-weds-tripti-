@@ -227,6 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
   waxSealBtn?.addEventListener('click', openRoyalGate);
   gateOverlay?.addEventListener('click', openRoyalGate);
   skipBtn?.addEventListener('click', () => {
+    gateOverlay?.classList.add('gate-hidden');
     document.getElementById('formalInvite')?.scrollIntoView({ behavior: 'smooth' });
   });
 
@@ -364,7 +365,10 @@ document.addEventListener('DOMContentLoaded', () => {
     carouselWrapper.scrollTo({ left: Math.max(0, scrollPos), behavior: smooth ? 'smooth' : 'auto' });
   }
 
-  window.addEventListener('load', () => focusSlide(2, false));
+  window.addEventListener('load', () => {
+    const initialIdx = slides.length > 2 ? 2 : 0;
+    focusSlide(initialIdx, false);
+  });
   dots.forEach((dot) => dot.addEventListener('click', () => focusSlide(Number(dot.dataset.slide), true)));
 
   let scrollSyncTimer;
@@ -433,7 +437,7 @@ document.addEventListener('DOMContentLoaded', () => {
       '#triptikeshubhdin',
       SHARE_INVITE_URL
     ].join('\n');
-    const waUrl = `https://wa.me/919910888417/919910888417/919910888417/919910888417/919910888417/?text=${encodeURIComponent(shareText)}`;
+    const waUrl = `https://wa.me/919910888417${RSVP_WHATSAPP_NUMBER}?text=${encodeURIComponent(shareText)}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
     showRoyalToast('Opening WhatsApp Share 💬');
   });
@@ -517,8 +521,8 @@ document.addEventListener('DOMContentLoaded', () => {
       `*Wishes:* ${msg || 'Heartiest Congratulations!'}`
     ];
     const waBase = RSVP_WHATSAPP_NUMBER
-      ? `https://wa.me/919910888417/919910888417/919910888417/919910888417/919910888417/${RSVP_WHATSAPP_NUMBER}`
-      : 'https://wa.me/919910888417/919910888417/919910888417/919910888417/919910888417/';
+      ? `https://wa.me/919910888417${RSVP_WHATSAPP_NUMBER}`
+      : 'https://wa.me/919910888417';
     window.open(`${waBase}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
     showRoyalToast('WhatsApp RSVP Ready ✨');
   });
@@ -550,4 +554,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }, { threshold: 0.12 });
   document.querySelectorAll('.reveal-up').forEach((el) => observer.observe(el));
+
+  /* ================= 9. SINGLE-SLIDE CAROUSEL SAFEGUARD ================= */
+  const track = document.getElementById('carouselTrack');
+  const dotsWrap = document.getElementById('carouselDots');
+  if (track) {
+    const trackSlides = track.querySelectorAll('.photo-slide');
+    if (trackSlides.length <= 1) {
+      track.style.transform = 'translateX(0px)';
+      if (dotsWrap) dotsWrap.style.display = 'none';
+    }
+  }
 });

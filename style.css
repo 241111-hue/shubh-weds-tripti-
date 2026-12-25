@@ -1122,3 +1122,88 @@ img {
   transform: translateX(-50%);
   z-index: 25;
 }
+
+/* AURUM_GATE_AND_OVERFLOW_FIX */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.app-shell,
+.section-blush,
+.events-section,
+.events-timeline-wrap,
+.event-card,
+.carousel-wrapper {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#gateOverlay.is-open,
+#gateOverlay.gate-hidden,
+.gate-overlay.open {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* AURUM_DESKTOP_CARD_FIT_FIX */
+.gate-overlay {
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 100% !important;
+  max-width: 440px !important;
+  height: 100dvh !important;
+}
+
+@media (min-width: 768px) {
+  .gate-overlay {
+    max-width: 480px !important;
+  }
+}
+
+.gate-door {
+  width: 50.2% !important;
+  background-size: 200% 100% !important;
+  background-repeat: no-repeat !important;
+}
+
+.gate-left {
+  background-position: left center !important;
+}
+
+.gate-right {
+  background-position: right center !important;
+}
+
+.hero-section {
+  height: 100dvh !important;
+  min-height: 540px !important;
+  overflow: clip !important;
+}
+
+.hero-palace-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+
+/* AURUM_INVITE_CARD_SHELL */
+@media (min-width: 640px) {
+  body {
+    background: #14080b !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    justify-content: center !important;
+  }
+
+  .app-shell {
+    width: 100% !important;
+    max-width: 480px !important;
+    margin: 0 auto !important;
+    overflow-x: clip !important;
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.5) !important;
+  }
+}

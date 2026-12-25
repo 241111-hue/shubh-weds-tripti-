@@ -20,6 +20,7 @@ CONTACT_PHONE_WA = "919910888417"
 INSTAGRAM_URL = "https://www.instagram.com/triptikeshubhdin?dmpr=d29lbzRwNjBmejd2"
 TARGET_HASHTAG = "#triptikeshubhdin"
 TARGET_VENUE = "Crystal Hall by Red Carpets Continental"
+PHOTO_CAPTION = "Shubh &amp; Tripti • Forever Begins"
 
 
 def detect_banner_file() -> str:
@@ -64,12 +65,42 @@ def build_share_urls(banner_file: str, base_url: str) -> tuple[str, str]:
 
 def strip_and_replace_phones(text: str) -> str:
     text = re.sub(
-        r"https?://(?:wa\.me|api\.whatsapp\.com/send\?phone=)\d*",
+        r"https?://(?:wa\.me|api\.whatsapp\.com/send\?phone=)(?:\d*/?)+",
         f"https://wa.me/{CONTACT_PHONE_WA}",
         text,
     )
     text = re.sub(r"tel:\+?[\d\s\-]{7,16}", f"tel:{CONTACT_PHONE_WA}", text)
     return text
+
+
+def remove_div_by_class(html: str, class_name: str) -> str:
+    pattern = re.compile(
+        rf'<div[^>]*class=["\'][^"\']*\b{re.escape(class_name)}\b[^"\']*["\'][^>]*>',
+        re.IGNORECASE,
+    )
+    while True:
+        m = pattern.search(html)
+        if not m:
+            break
+        depth = 1
+        pos = m.end()
+        tag_re = re.compile(r"</?div\b[^>]*>", re.IGNORECASE)
+        for tm in tag_re.finditer(html, pos):
+            if tm.group(0).startswith("</"):
+                depth -= 1
+                if depth == 0:
+                    end_pos = tm.end()
+                    # Trim trailing blank lines/spaces cleanly
+                    start_pos = m.start()
+                    while start_pos > 0 and html[start_pos - 1] in " \t":
+                        start_pos -= 1
+                    html = html[:start_pos] + html[end_pos:]
+                    break
+            else:
+                depth += 1
+        else:
+            break
+    return html
 
 
 def remove_unwanted_sections(html: str) -> str:
@@ -88,20 +119,19 @@ def remove_unwanted_sections(html: str) -> str:
         html,
         flags=re.DOTALL | re.IGNORECASE,
     )
-    # Remove Our Story section & its preceding lotus divider
+    # Remove Our Story section (with or without comment) + adjacent lotus divider
     html = re.sub(
-        r'(?:\s*<div class="lotus-divider"[^>]*>.*?</div>)?\s*<!--[^>]*OUR STORY[^>]*-->\s*<section[^>]*class=["\'][^"\']*story-section[^"\']*["\'][^>]*>.*?</section>',
+        r'(?:<!--[^>]*OUR STORY[^>]*-->\s*)?<section[^>]*class=["\'][^"\']*story-section[^"\']*["\'][^>]*>.*?</section>\s*(?:<div class="lotus-divider"[^>]*>.*?</div>\s*)?',
         "",
         html,
         flags=re.DOTALL | re.IGNORECASE,
     )
     # Remove Royal Shagun Envelope / Lifafa block
-    html = re.sub(
-        r'\s*<div class="shagun-lifafa-section"[^>]*>.*?</div>\s*(?=<div class="aashirwad-wall-box")',
-        "\n\n        ",
-        html,
-        flags=re.DOTALL | re.IGNORECASE,
-    )
+    html = remove_div_by_class(html, "shagun-lifafa-section")
+    # Remove Royal Aashirwad Wall
+    html = remove_div_by_class(html, "aashirwad-wall-box")
+    # Remove "Cordially Inviting — Our Dear Family & Friends" pill
+    html = remove_div_by_class(html, "guest-personal-pill")
     return html
 
 
@@ -137,6 +167,75 @@ def ensure_standalone_instagram_button(html: str) -> str:
         target = '<div class="heart-sync-box">'
         if target in html:
             html = html.replace(target, target + insta_block, 1)
+    return html
+
+
+def fix_onwards_in_timing(html: str) -> str:
+    def _clean(m: re.Match) -> str:
+        inner = m.group(1)
+        # Preserve "(FOLLOWED BY PRASAD)" placement before ONWARDS
+        inner = re.sub(
+            r"3:30\s*PM\s*\(FOLLOWED\s*BY\s*PRASAD\)\s*ONWARDS",
+            "3:30 PM ONWARDS (FOLLOWED BY PRASAD)",
+            inner,
+            flags=re.IGNORECASE,
+        )
+        # Remove duplicate ONWARDS before bullets while keeping the final ONWARDS
+        inner = re.sub(
+            r"\bONWARDS\b\s*(?=(?:&bull;|•)\s*DINNER)",
+            "",
+            inner,
+            flags=re.IGNORECASE,
+        )
+        cleaned = re.sub(r"(?:&bull;|•)\s*(?:&bull;|•)", " &bull; ", inner, flags=re.IGNORECASE)
+        cleaned = re.sub(r"\s{2,}", " ", cleaned).strip(" &bull;•·-–—")
+        return f'<p class="event-time">{cleaned}</p>'
+
+    html = re.sub(r'<p class="event-time">(.*?)</p>', _clean, html, flags=re.DOTALL | re.IGNORECASE)
+
+    # Deduplicate ONWARDS across ceremony lines inside any event card / details box
+    def _clean_lines(m: re.Match) -> str:
+        block = m.group(0)
+        matches = list(re.finditer(r"\bONWARDS\b", block, flags=re.IGNORECASE))
+        if len(matches) <= 1:
+            return block
+        for prev in matches[:-1]:
+            block = block[: prev.start()] + block[prev.end() :]
+        block = re.sub(r"[ \t]{2,}", " ", block)
+        return block
+
+    html = re.sub(
+        r'<div[^>]*class=["\'][^"\']*(?:event-details|event-meta|event-card)[^"\']*["\'][^>]*>.*?(?=<img\b|</div>\s*</div>)',
+        _clean_lines,
+        html,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+    html = re.sub(
+        r"(BHAAT CEREMONY:\s*[^<\n]*?)\bONWARDS\b([^<\n]*?<br\s*/?>\s*MEHENDI CEREMONY:[^<\n]*?\bONWARDS\b)",
+        r"\1\2",
+        html,
+        flags=re.IGNORECASE,
+    )
+    return html
+
+
+def fix_broken_bhaat_div(html: str) -> str:
+    return re.sub(
+        r'(<div class="wedding-sub-timings">\s*)'
+        r'<div><strong>BHAAT CEREMONY:</strong>\s*([^<]+?)\s*<div><strong>MEHENDI CEREMONY:</strong>\s*([^<]+?)</div>',
+        r'\1<div><strong>BHAAT CEREMONY:</strong> \2</div>\n        <div><strong>MEHENDI CEREMONY:</strong> \3</div>',
+        html,
+        flags=re.IGNORECASE,
+    )
+
+
+def polish_photo_caption(html: str) -> str:
+    html = re.sub(
+        r"Shubh\s*(?:&amp;|&)\s*Tripti\s*[—–-]\s*Moment\s*I+\b",
+        PHOTO_CAPTION,
+        html,
+        flags=re.IGNORECASE,
+    )
     return html
 
 
@@ -184,7 +283,6 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
         .replace("Grover Family &bull; Sachdeva Family", "Grover Family")
     )
 
-    # Requested updates:
     # 1. Warmest Invitation By & Lifafa blessing text: Grover Family -> Sachdeva Family
     html = re.sub(
         r'(<span class="b-role">WARMEST INVITATION BY</span>\s*<p class="b-names">)Grover Family(</p>)',
@@ -218,7 +316,7 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
     # 3. Sagan Ceremony time & venue
     html = re.sub(
         r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-05"[^>]*>.*?<p class="event-time">).*?(</p>)',
-        r"\g<1>5:30 PM ONWARDS &bull; DINNER 8:00 PM ONWARDS\2",
+        r"\g<1>5:30 PM &bull; DINNER 8:00 PM ONWARDS\2",
         html,
         count=1,
         flags=re.DOTALL,
@@ -266,7 +364,7 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
     )
 
     # 7. Caricature image (keep same name/path, auto-detect actual extension if present)
-    caricature_file = detect_image_file("Caricature", ".png")
+    caricature_file = detect_image_file("Caricature", ".jpeg")
     html = re.sub(
         r'(<div class="caricature-frame">\s*<img\s+src=")[^"]+(")',
         rf"\g<1>{caricature_file}\2",
@@ -275,31 +373,46 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
         flags=re.DOTALL,
     )
 
-    # 8. 4-pic carousel -> 1, 2, 3, 15 (auto-detect actual extension if present)
-    carousel_stems = ("1", "2", "3", "15")
-    carousel_match = re.search(
-        r'(<div class="carousel-track" id="carouselTrack">)(.*?)(</div>\s*</div>\s*<div class="carousel-dots")',
+    # 8. Carousel -> keep only 1st photo (1.jpeg), remove the other 3 slides & dots
+    first_photo = detect_image_file("1", ".jpeg")
+    track_match = re.search(
+        r'(<div class="carousel-track" id="carouselTrack">)(.*?)(</div>\s*</div>)',
         html,
         flags=re.DOTALL,
     )
-    if carousel_match:
-        track_inner = carousel_match.group(2)
-        slide_matches = list(re.finditer(r'(<div class="photo-slide"[^>]*>.*?<img\s+src=")[^"]+(")', track_inner, flags=re.DOTALL))
-        if len(slide_matches) == 4:
-            rebuilt = []
-            last_end = 0
-            for idx, m in enumerate(slide_matches):
-                stem = carousel_stems[idx]
-                actual_file = detect_image_file(stem, ".jpg")
-                rebuilt.append(track_inner[last_end:m.start(1)])
-                rebuilt.append(f"{m.group(1)}{actual_file}{m.group(2)}")
-                last_end = m.end(0)
-            rebuilt.append(track_inner[last_end:])
-            html = (
-                html[:carousel_match.start(2)]
-                + "".join(rebuilt)
-                + html[carousel_match.end(2):]
-            )
+    if track_match:
+        single_slide = (
+            '\n            <div class="photo-slide active" data-index="0">\n'
+            f'              <img src="{first_photo}" alt="{PHOTO_CAPTION}" class="lightbox-trigger" decoding="async" />\n'
+            '              <span class="zoom-hint-badge">🔍</span>\n'
+            '            </div>\n          '
+        )
+        html = (
+            html[: track_match.start(2)]
+            + single_slide
+            + html[track_match.end(2) :]
+        )
+    html = remove_div_by_class(html, "carousel-dots")
+    # Clean duplicate closing div after carousel-wrapper if present
+    html = re.sub(
+        r'(<div class="carousel-wrapper" id="carouselWrapper">.*?</div>\s*</div>)\s*</div>',
+        r"\1",
+        html,
+        count=1,
+        flags=re.DOTALL,
+    )
+
+    # 9. Remove UPCOMING / CELEBRATION status badges on all event cards
+    html = re.sub(r'\s*<div class="event-status-badge"[^>]*>.*?</div>', "", html, flags=re.DOTALL)
+
+    # 10. Keep ONWARDS only once at the end of event timing lines
+    html = fix_onwards_in_timing(html)
+
+    # 11. Fix broken nested div in Bhaat & Mehendi timings
+    html = fix_broken_bhaat_div(html)
+
+    # 12. Polish photo caption
+    html = polish_photo_caption(html)
 
     html = strip_and_replace_phones(html)
     path.write_text(html, encoding="utf-8")
@@ -316,6 +429,13 @@ def patch_style_css() -> None:
 #waxSealBtn,
 .wax-seal {{
   display: none !important;
+}}
+
+#gateOverlay.gate-hidden,
+.gate-overlay.gate-hidden {{
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }}
 
 .wo-line {{
@@ -379,6 +499,104 @@ def patch_style_css() -> None:
     if scroll_marker not in css:
         css = css.rstrip() + "\n\n" + scroll_fix
 
+    overflow_marker = "/* AURUM_GATE_AND_OVERFLOW_FIX */"
+    overflow_fix = f"""{overflow_marker}
+html, body {{
+  max-width: 100%;
+  overflow-x: clip;
+}}
+
+.app-shell,
+.section-blush,
+.events-section,
+.events-timeline-wrap,
+.event-card,
+.carousel-wrapper {{
+  max-width: 100%;
+  box-sizing: border-box;
+}}
+
+#gateOverlay.is-open,
+#gateOverlay.gate-hidden,
+.gate-overlay.open {{
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}}
+"""
+    if overflow_marker not in css:
+        css = css.rstrip() + "\n\n" + overflow_fix
+
+    card_fit_marker = "/* AURUM_DESKTOP_CARD_FIT_FIX */"
+    card_fit_fix = f"""{card_fit_marker}
+.gate-overlay {{
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 100% !important;
+  max-width: 480px !important;
+  height: 100dvh !important;
+}}
+
+.gate-door {{
+  width: 50.2% !important;
+  background-size: 200% 100% !important;
+  background-repeat: no-repeat !important;
+}}
+
+.gate-left {{
+  background-position: left center !important;
+}}
+
+.gate-right {{
+  background-position: right center !important;
+}}
+
+.hero-section {{
+  height: 100dvh !important;
+  min-height: 540px !important;
+  overflow: clip !important;
+}}
+
+.hero-palace-img,
+.event-card img,
+.carousel-track img {{
+  width: 100% !important;
+  height: auto !important;
+  max-width: 100% !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+}}
+"""
+    if card_fit_marker not in css:
+        css = css.rstrip() + "\n\n" + card_fit_fix
+
+    card_shell_marker = "/* AURUM_INVITE_CARD_SHELL */"
+    card_shell_fix = f"""{card_shell_marker}
+@media (min-width: 640px) {{
+  body {{
+    background: #14080b !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    justify-content: center !important;
+  }}
+
+  .app-shell {{
+    width: 100% !important;
+    max-width: 480px !important;
+    margin: 0 auto !important;
+    overflow-x: clip !important;
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.5) !important;
+  }}
+}}
+"""
+    # Replace any older cramped AURUM_INVITE_CARD_SHELL block if present
+    old_shell_pat = re.compile(r"/\* AURUM_INVITE_CARD_SHELL \*/.*?(?=\n/\*|\Z)", re.DOTALL)
+    if old_shell_pat.search(css):
+        css = old_shell_pat.sub(card_shell_fix.strip(), css, count=1)
+    else:
+        css = css.rstrip() + "\n\n" + card_shell_fix
+
     path.write_text(css, encoding="utf-8")
 
 
@@ -402,6 +620,21 @@ def patch_script_js() -> None:
         js,
     )
     js = js.replace("#ShubhKiTripti", TARGET_HASHTAG).replace("#shubhkitripti", TARGET_HASHTAG)
+    js = strip_and_replace_phones(js)
+    path.write_text(js, encoding="utf-8")
+    verify_script_syntax(path)
+
+
+def fix_duplicate_wa_number_in_js() -> None:
+    path = BASE / "script.js"
+    js = backup_file(path)
+    if not js:
+        return
+    js = re.sub(
+        r"https://wa\.me/\d+\$\{RSVP_WHATSAPP_NUMBER\}",
+        r"https://wa.me/${RSVP_WHATSAPP_NUMBER}",
+        js,
+    )
     js = strip_and_replace_phones(js)
     path.write_text(js, encoding="utf-8")
     verify_script_syntax(path)
@@ -442,6 +675,7 @@ def main() -> None:
     patch_index_html(banner_file, args.base_url)
     patch_style_css()
     patch_script_js()
+    fix_duplicate_wa_number_in_js()
     check_media_assets(banner_file)
     print("Safely updated index.html, style.css, and script.js")
 
