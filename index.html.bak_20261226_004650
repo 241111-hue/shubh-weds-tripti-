@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Shubh Weds Tripti | Royal Wedding Invitation</title>
+
+  <!-- Royal Maroon & Gold S&T SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%236e1423' stroke='%23e5c37b' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%23e5c37b' stroke-width='1' stroke-dasharray='3 2'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-family='Georgia, serif' font-size='18' font-weight='bold' fill='%23f8dfa0'%3ES%26amp;T%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+<!-- AURUM_OG_HEAD_START -->
+<meta name="description" content="Together with Sachdeva Family, celebrate Shubh &amp; Tripti on 9 February 2027 at The Aurum, Ghaziabad. #triptikeshubhdin" />
+  <link rel="canonical" href="https://shubh-weds-tripti-ecru.vercel.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://shubh-weds-tripti-ecru.vercel.app/" />
+  <meta property="og:site_name" content="Royal Wedding Invitation" />
+  <meta property="og:title" content="Shubh Weds Tripti | Royal Wedding Invitation" />
+  <meta property="og:description" content="9 February 2027 • Crystal Hall by Red Carpets Continental, Ghaziabad. Explore story chapters &amp; blessings." />
+  <meta property="og:image" content="https://shubh-weds-tripti-ecru.vercel.app/Banner.jpeg" />
+  <meta property="og:image:secure_url" content="https://shubh-weds-tripti-ecru.vercel.app/Banner.jpeg" />
+  <meta property="og:image:alt" content="Shubh and Tripti Royal Wedding Banner" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Shubh Weds Tripti | Royal Wedding Invitation" />
+  <meta name="twitter:description" content="9 February 2027 • Crystal Hall by Red Carpets Continental, Ghaziabad. #triptikeshubhdin" />
+  <meta name="twitter:image" content="https://shubh-weds-tripti-ecru.vercel.app/Banner.jpeg" />
+<!-- AURUM_OG_HEAD_END -->
+</head>
+<body>
+
+  <!-- Top Metallic Gold Scroll Progress Line -->
+  <div id="scrollProgress" class="scroll-progress-bar" aria-hidden="true"></div>
+
+  <!-- Toast Notification -->
+  <div id="royalToast" class="royal-toast" role="status" aria-live="polite"></div>
+
+  <!-- 0.35s Smooth Royal Preloader -->
+  <div id="royalPreloader" class="royal-preloader" aria-hidden="true">
+    <div class="preloader-crest">
+      <span>S&amp;T</span>
+    </div>
+  </div>
+
+  <!-- Floating Vinyl Music Toggle -->
+  <button id="musicToggle" class="vinyl-btn" aria-label="Toggle Music" title="Play / Pause Wedding Music">
+    <div class="vinyl-disc" id="vinylDisc">
+      <div class="vinyl-label"></div>
+    </div>
+    <span class="music-note">♪</span>
+  </button>
+
+  <!-- Main Responsive Royal Container -->
+  <div class="app-shell">
+
+    <!-- Floating Rose Petals & Gold Sparkles Layer -->
+    <div id="petalLayer" class="petal-layer" aria-hidden="true"></div>
+
+    <!-- ================= GATE INTRO OVERLAY ================= -->
+    <div id="gateOverlay" class="gate-overlay">
+      <div class="gate-door gate-left" id="gateLeft"></div>
+      <div class="gate-door gate-right" id="gateRight"></div>
+
+      <div class="ribbon-wrapper" id="ribbonWrapper">
+        <div class="satin-band"></div>
+        <div class="ribbon-bow">
+          <div class="bow-loop left"></div>
+          <div class="bow-loop right"></div>
+          <div class="bow-tail left"></div>
+          <div class="bow-tail right"></div>
+        </div>
+        <button id="waxSealBtn" class="wax-seal sheen-effect" aria-label="Open Invitation"></button>
+      </div>
+    </div>
+
+    <!-- ================= SECTION 1: HERO PALACE VIEW ================= -->
+    <section class="hero-section" id="heroSection">
+      <button class="skip-btn" id="skipBtn">SKIP &rsaquo;</button>
+
+      <div class="palace-backdrop" id="palaceBackdrop">
+        <img src="Open.jpeg" alt="Royal Palace Open View" class="hero-palace-img" id="heroPalaceImg" decoding="async" />
+        <div class="hero-fireflies" id="heroFireflies" aria-hidden="true"></div>
+        <div class="hero-vignette"></div>
+      </div>
+
+      <a href="#formalInvite" class="scroll-cue">
+        <span>SCROLL DOWN</span>
+        <div class="scroll-arrow">&darr;</div>
+      </a>
+    </section>
+
+    <!-- ================= SECTION 2: FORMAL INVITE CARD ================= -->
+    <section class="section-blush" id="formalInvite">
+      <div class="formal-card luxury-border sheen-card tilt-card reveal-up">
+        <div class="marigold-toran" aria-hidden="true">
+          <svg viewBox="0 0 360 36" preserveAspectRatio="none">
+            <path d="M0,4 Q45,32 90,4 Q135,32 180,4 Q225,32 270,4 Q315,32 360,4" fill="none" stroke="#d97706" stroke-width="4.5" stroke-dasharray="6 4"/>
+            <path d="M0,4 Q45,32 90,4 Q135,32 180,4 Q225,32 270,4 Q315,32 360,4" fill="none" stroke="#9e1c2b" stroke-width="2" stroke-dasharray="3 7"/>
+            <circle cx="45" cy="18" r="4" fill="#f59e0b"/><circle cx="135" cy="18" r="4" fill="#f59e0b"/>
+            <circle cx="225" cy="18" r="4" fill="#f59e0b"/><circle cx="315" cy="18" r="4" fill="#f59e0b"/>
+            <circle cx="90" cy="7" r="3" fill="#15803d"/><circle cx="180" cy="7" r="3" fill="#15803d"/><circle cx="270" cy="7" r="3" fill="#15803d"/>
+          </svg>
+        </div>
+
+        <svg class="mandala-watermark" viewBox="0 0 200 200" aria-hidden="true">
+          <g fill="none" stroke="#c8963e" stroke-width="0.9">
+            <circle cx="100" cy="100" r="88" stroke-dasharray="4 3"/>
+            <circle cx="100" cy="100" r="72"/>
+            <circle cx="100" cy="100" r="54" stroke-dasharray="2 3"/>
+            <circle cx="100" cy="100" r="32"/>
+            <polygon points="100,12 122,78 188,100 122,122 100,188 78,122 12,100 78,78"/>
+            <polygon points="100,12 122,78 188,100 122,122 100,188 78,122 12,100 78,78" transform="rotate(45 100 100)"/>
+          </g>
+        </svg>
+
+        <div class="corner-ornament tl"></div>
+        <div class="corner-ornament tr"></div>
+        <div class="corner-ornament bl"></div>
+        <div class="corner-ornament br"></div>
+
+        <div class="om-symbol">ॐ</div>
+        <p class="shlok">
+          वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ।<br/>
+          निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥
+        </p>
+
+        <div class="gold-divider-ornament"><span>❖</span></div>
+
+
+
+        <h2 class="script-heading">We Cordially Invite You</h2>
+
+        <p class="invite-subtext">
+          With the blessings of <strong>Smt. Satya Rani Sachdeva</strong><br/>
+          <span class="wo-line">W/o Late Sh. Kasturi Lal Sachdeva</span>,<br/>
+          we request your gracious presence at the wedding of
+        </p>
+
+        <div class="formal-person">
+          <h3 class="person-name gold-foil-text">Shubh</h3>
+          <p class="parent-label">Son of</p>
+          <p class="parent-names">Mrs. Kavita &amp; Mr. Ajay Sachdeva</p>
+        </div>
+
+        <p class="with-script">Weds</p>
+
+        <div class="formal-person">
+          <h3 class="person-name gold-foil-text">Tripti</h3>
+          <p class="parent-label">Daughter of</p>
+          <p class="parent-names">Mrs. Lucky &amp; Mr. Anil Grover</p>
+        </div>
+
+        <!-- Framed Couple Caricature -->
+        <div class="caricature-frame-wrap">
+          <div class="caricature-frame">
+            <img src="Caricature.jpeg" data-fallbacks="Caricature.jpg,Caricature.jpeg,images/Caricature.jpg,caricature.jpeg" alt="Shubh & Tripti Couple Caricature" class="lightbox-trigger" decoding="async" />
+          </div>
+          <span class="caricature-caption">✦ Shubh &amp; Tripti • Royal Caricature ✦</span>
+        </div>
+
+        <button type="button" class="hashtag-pill" id="hashtagCopyBtn" title="Tap to copy official wedding hashtag">
+          <span>#triptikeshubhdin</span>
+          <small>TAP TO COPY</small>
+        </button>
+      </div>
+    </section>
+
+    <div class="lotus-divider" aria-hidden="true"><span>❁ ━━ ❖ ━━ ❁</span></div>
+
+    <!-- ================= SECTION 3: SCRATCH THE HEART ================= -->
+    <section class="section-blush scratch-section">
+      <div class="reveal-up">
+        <p class="eyebrow">A SPECIAL SURPRISE</p>
+        <h2 class="serif-title">SCRATCH THE HEART TO<br/>REVEAL OUR WEDDING DATE</h2>
+
+        <div class="scratch-box" id="scratchBox">
+          <div class="heart-underneath">
+            <svg viewBox="0 0 260 240" class="heart-outline-svg">
+              <defs>
+                <linearGradient id="raniHeartFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#e11d48"/>
+                  <stop offset="55%" stop-color="#be123c"/>
+                  <stop offset="100%" stop-color="#6e1423"/>
+                </linearGradient>
+              </defs>
+              <path d="M130 222 C130 222 18 148 18 76 C18 38 48 14 82 14 C106 14 122 28 130 42 C138 28 154 14 178 14 C212 14 242 38 242 76 C242 148 130 222 130 222 Z"
+                    fill="url(#raniHeartFill)" stroke="#f59e0b" stroke-width="3.5"/>
+            </svg>
+            <div class="revealed-date-text dhak-dhak-date" aria-label="09 February 2027">
+              <span class="r-day">09</span>
+              <span class="r-month">FEBRUARY</span>
+              <span class="r-year">2027</span>
+            </div>
+          </div>
+
+          <canvas id="scratchCanvas" width="260" height="240"></canvas>
+        </div>
+
+        <p class="scratch-prompt" id="scratchPrompt">SCRATCH TO REVEAL! ✨<br/><span class="hand-icon">👆</span></p>
+
+        <div class="shower-blessings-wrap">
+          <button type="button" class="royal-action-btn" id="showerBlessingsBtn">
+            🌸 Shower Blessings
+          </button>
+          <span class="blessing-live-count" id="blessingCountLabel">0 Blessings Showered</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="lotus-divider" aria-hidden="true"><span>❁ ━━ ❖ ━━ ❁</span></div>
+
+    <!-- ================= SECTION 4: COUNTDOWN & CAROUSEL ================= -->
+    <section class="section-blush countdown-section">
+      <div class="reveal-up">
+        <h2 class="script-heading">The Big Day<br/>Approaches</h2>
+
+        <div class="countdown-grid" id="countdownGrid">
+          <div class="time-card">
+            <span class="time-val" id="cdDays">00</span>
+            <span class="time-lbl">DAYS</span>
+          </div>
+          <div class="time-card">
+            <span class="time-val" id="cdHours">00</span>
+            <span class="time-lbl">HOURS</span>
+          </div>
+          <div class="time-card">
+            <span class="time-val" id="cdMins">00</span>
+            <span class="time-lbl">MINUTES</span>
+          </div>
+          <div class="time-card">
+            <span class="time-val" id="cdSecs">00</span>
+            <span class="time-lbl">SECONDS</span>
+          </div>
+        </div>
+
+        <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Shubh+%26+Tripti+Royal+Wedding&dates=20270209T053000Z/20270209T183000Z&details=Wedding+celebrations+of+Shubh+%26+Tripti+at+The+Aurum,+Raj+Nagar+Extension,+Ghaziabad.&location=The+Aurum,+Raj+Nagar+Extension,+Ghaziabad"
+           target="_blank" rel="noopener" class="calendar-btn">
+          📅 SAVE THE DATE IN CALENDAR
+        </a>
+
+        <div class="carousel-wrapper" id="carouselWrapper">
+          <div class="carousel-track" id="carouselTrack">
+            <div class="photo-slide active" data-index="0">
+              <img src="1.jpeg" alt="Shubh &amp; Tripti • Forever Begins" class="lightbox-trigger" decoding="async" />
+              <span class="zoom-hint-badge">🔍</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="heart-sync-box">
+        <div class="instagram-standalone-wrap">
+          <a href="https://www.instagram.com/triptikeshubhdin?dmpr=d29lbzRwNjBmejd2" target="_blank" rel="noopener noreferrer" class="instagram-standalone-btn">
+            📸 Follow @triptikeshubhdin on Instagram
+          </a>
+        </div>
+          <div class="love-share-row">
+            <button type="button" class="heart-sync-btn" id="heartSyncBtn">
+              <span class="heart-pulse-icon">♥</span> Send Love
+            </button>
+            <button type="button" class="whatsapp-share-btn" id="whatsappShareBtn">
+              💬 Share on WhatsApp
+            </button>
+          </div>
+          <p class="heart-sync-count" id="heartSyncCount">0 Hearts Sent to Shubh &amp; Tripti</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="lotus-divider" aria-hidden="true"><span>❁ ━━ ❖ ━━ ❁</span></div>
+
+    <!-- ================= SECTION 6: WEDDING EVENTS ================= -->
+    <section class="section-blush events-section" id="eventsSection">
+      <h2 class="script-heading reveal-up">Wedding Events</h2>
+
+      <div class="events-timeline-wrap">
+        <div class="golden-timeline-track" aria-hidden="true">
+          <div class="golden-timeline-fill" id="timelineFill"></div>
+        </div>
+
+        <!-- 1. SUNDERKAND PAATH -->
+        <div class="event-card luxury-border sheen-card diya-glow-card reveal-up" data-event-date="2027-02-02">
+ <div class="timeline-node">❖</div>
+ <h3 class="event-script">Sunderkand Paath</h3>
+ <p class="event-date">2 FEBRUARY 2027</p>
+
+          <div class="event-details-box">
+            <p><strong>SUNDERKAND PAATH:</strong> 3:30 PM</p>
+            <p><strong>AARTI AND PRASAD:</strong> 7:00 PM ONWARDS</p>
+            <p><strong>HOSTED BY:</strong> SMT. SATYA RANI SACHDEVA</p>
+          </div>
+
+          <div class="event-art-frame jharokha-frame">
+
+ <img src="Sunderkand.jpeg" alt="Sunderkand Paath" class="event-custom-img" decoding="async" />
+            <div class="jharokha-arch-overlay"></div>
+          </div>
+
+          <div class="venue-block">
+            <span class="venue-lbl">VENUE</span>
+            <h4 class="venue-name">OUR RESIDENCE</h4>
+            <p class="venue-addr">K I – 150, KAVI NAGAR</p>
+            <p class="venue-city">GHAZIABAD</p>
+            
+            <br/>
+            <a href="https://maps.google.com/?q=K+I+150+Kavi+Nagar+Ghaziabad" target="_blank" rel="noopener" class="map-btn">
+              <span>📍</span> VIEW ON MAPS
+            </a>
+          </div>
+        </div>
+
+        <!-- 2. SAGAN CEREMONY -->
+        <div class="event-card luxury-border sheen-card reveal-up" data-event-date="2027-02-05">
+ <div class="timeline-node">❖</div>
+ <h3 class="event-script">Sagan Ceremony</h3>
+ <p class="event-date">5 FEBRUARY 2027</p>
+
+          <div class="event-details-box">
+            <p><strong>SAGAN CEREMONY:</strong> 5:30 PM</p>
+            <p><strong>DINNER:</strong> 8:00 PM ONWARDS</p>
+            <p><strong>HOSTED BY:</strong> MRS. KAVITA &amp; MR. AJAY SACHDEVA</p>
+            <p><strong>EVENING:</strong> DRINKS, DANCE &amp; DINE</p>
+          </div>
+
+          <div class="event-art-frame jharokha-frame">
+
+ <img src="Sagan.jpeg" alt="Sagan Ceremony" class="event-custom-img" decoding="async" />
+            <div class="jharokha-arch-overlay"></div>
+          </div>
+
+          <div class="venue-block">
+            <span class="venue-lbl">VENUE</span>
+            <h4 class="venue-name">CRYSTAL HALL BY RED CARPETS CONTINENTAL</h4>
+            <p class="venue-addr">RAJ NAGAR EXTENSION</p>
+            <p class="venue-city">GHAZIABAD</p>
+            
+            <br/>
+            <a href="https://maps.google.com/?q=Crystal+Hall+by+Red+Carpets+Raj+Nagar+Extension+Ghaziabad" target="_blank" rel="noopener" class="map-btn">
+              <span>📍</span> VIEW ON MAPS
+            </a>
+          </div>
+        </div>
+
+        <!-- 3. BHAAT & MEHENDI -->
+        <div class="event-card luxury-border sheen-card reveal-up" data-event-date="2027-02-07">
+ <div class="timeline-node">❖</div>
+ <h3 class="event-script">Bhaat &amp; Mehendi</h3>
+ <p class="event-date">7 FEBRUARY 2027</p>
+
+          <div class="wedding-sub-timings">
+            <div><strong>BHAAT CEREMONY:</strong> 5:00 PM</div>
+            <div><strong>MEHENDI CEREMONY:</strong> 7:00 PM ONWARDS</div>
+            <div><strong>HOSTED BY:</strong> AARCHIK SACHDEVA</div>
+            <div><strong>EVENING:</strong> DRINKS, DANCE &amp; DINE</div>
+          </div>
+
+          <div class="event-art-frame jharokha-frame">
+            <img src="Mehendi.jpeg" alt="Bhaat & Mehendi" class="event-custom-img" decoding="async" />
+            <div class="jharokha-arch-overlay"></div>
+          </div>
+
+          <div class="venue-block">
+            <span class="venue-lbl">VENUE</span>
+            <h4 class="venue-name">OUR RESIDENCE</h4>
+            <p class="venue-addr">K I – 150, KAVI NAGAR</p>
+            <p class="venue-city">GHAZIABAD</p>
+            <br/>
+            <a href="https://maps.google.com/?q=K+I+150+Kavi+Nagar+Ghaziabad" target="_blank" rel="noopener" class="map-btn">
+              <span>📍</span> VIEW ON MAPS
+            </a>
+          </div>
+        </div>
+
+        <!-- 4. HALDI, GHADOLI & DHOLKI NIGHT -->
+        <div class="event-card luxury-border sheen-card reveal-up" data-event-date="2027-02-08">
+          <div class="timeline-node">❖</div>
+          <h3 class="event-script">Haldi, Ghadoli &amp; Dholki</h3>
+          <p class="event-date">8 FEBRUARY 2027</p>
+          <div class="wedding-sub-timings">
+            <div><strong>HALDI &amp; GHADOLI:</strong> 12:00 NOON (FOLLOWED BY LUNCH)</div>
+            <div><strong>DHOLKI NIGHT:</strong> 7:00 PM ONWARDS (FOLLOWED BY DINNER)</div>
+            <div><strong>VIBE:</strong> BANNE, TAPPE TE BOLIYAN &amp; DHOLKI</div>
+          </div>
+
+          <div class="event-art-frame jharokha-frame">
+            <img src="Haldi.jpeg" alt="Haldi, Ghadoli & Dholki Night" class="event-custom-img" decoding="async" />
+            <div class="jharokha-arch-overlay"></div>
+          </div>
+
+          <div class="venue-block">
+            <span class="venue-lbl">VENUE</span>
+            <h4 class="venue-name">OUR RESIDENCE</h4>
+            <p class="venue-addr">K I – 150, KAVI NAGAR</p>
+            <p class="venue-city">GHAZIABAD</p>
+            <br/>
+            <a href="https://maps.google.com/?q=K+I+150+Kavi+Nagar+Ghaziabad" target="_blank" rel="noopener" class="map-btn">
+              <span>📍</span> VIEW ON MAPS
+            </a>
+          </div>
+        </div>
+
+        <!-- ROYAL DESTINATION TRANSITION -->
+        <div class="city-journey reveal-up">
+          <div class="city-badge">
+            <svg viewBox="0 0 240 130" class="jaipur-skyline">
+              <ellipse cx="120" cy="112" rx="95" ry="10" fill="#fbcfe8" opacity="0.6"/>
+              <rect x="65" y="45" width="110" height="65" rx="3" fill="#e11d48" opacity="0.82"/>
+              <polygon points="65,45 120,16 175,45" fill="#be123c"/>
+              <g fill="#fff1f2">
+                <rect x="80" y="56" width="10" height="14" rx="5"/><rect x="100" y="56" width="10" height="14" rx="5"/>
+                <rect x="130" y="56" width="10" height="14" rx="5"/><rect x="150" y="56" width="10" height="14" rx="5"/>
+                <rect x="80" y="80" width="10" height="14" rx="5"/><rect x="100" y="80" width="10" height="14" rx="5"/>
+                <rect x="130" y="80" width="10" height="14" rx="5"/><rect x="150" y="80" width="10" height="14" rx="5"/>
+              </g>
+            </svg>
+            <h3 class="city-title">GHAZIABAD</h3>
+            <p class="city-sub">THE AURUM • RAJ NAGAR EXT.</p>
+          </div>
+
+          <div class="flight-track">
+            <div class="dashed-path"></div>
+            <div class="plane-icon">✈</div>
+          </div>
+        </div>
+
+        <!-- 5. WEDDING CEREMONIES -->
+        <div class="event-card luxury-border sheen-card diya-glow-card reveal-up" data-event-date="2027-02-09">
+          <div class="timeline-node">❖</div>
+          <h3 class="event-script">Wedding</h3>
+          <p class="event-date">9 FEBRUARY 2027</p>
+          <p class="event-time">TUESDAY</p>
+
+          <div class="wedding-sub-timings">
+            <div><strong>SEHRABANDI:</strong> 2:00 PM</div>
+            <div><strong>GHUDCHADHI:</strong> 3:00 PM</div>
+            <div><strong>ASSEMBLY AT VENUE:</strong> 4:00 PM</div>
+            <div><strong>PHERE:</strong> 5:00 PM</div>
+            <div><strong>DRINKS &amp; DINNER:</strong> 8:00 PM ONWARDS</div>
+          </div>
+
+          <div class="event-art-frame jharokha-frame">
+            <img src="Shaadi.jpeg" alt="Wedding Ceremonies" class="event-custom-img" decoding="async" />
+            <div class="jharokha-arch-overlay"></div>
+          </div>
+
+          <div class="venue-block">
+            <span class="venue-lbl">VENUE</span>
+            <h4 class="venue-name">THE AURUM</h4>
+            <p class="venue-addr">RAJ NAGAR EXTENSION</p>
+            <p class="venue-city">GHAZIABAD</p>
+            <br/>
+            <a href="https://maps.google.com/?q=The+Aurum+Raj+Nagar+Extension+Ghaziabad" target="_blank" rel="noopener" class="map-btn">
+              <span>📍</span> VIEW ON MAPS
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="lotus-divider" aria-hidden="true"><span>❁ ━━ ❖ ━━ ❁</span></div>
+
+    <!-- ================= SECTION 7: WITH BLESSINGS FROM + WALL ================= -->
+    <section class="section-blush blessings-section">
+      <div class="reveal-up">
+        <h2 class="script-heading">With Blessings<br/>From</h2>
+
+        <div class="blessings-card luxury-border sheen-card">
+          <svg class="mandala-watermark" viewBox="0 0 200 200" aria-hidden="true">
+            <g fill="none" stroke="#c8963e" stroke-width="0.9">
+              <circle cx="100" cy="100" r="88" stroke-dasharray="4 3"/>
+              <circle cx="100" cy="100" r="72"/>
+              <circle cx="100" cy="100" r="54" stroke-dasharray="2 3"/>
+              <polygon points="100,12 122,78 188,100 122,122 100,188 78,122 12,100 78,78"/>
+            </g>
+          </svg>
+
+          <div class="blessing-group">
+            <span class="b-role">ELDER'S BLESSINGS</span>
+            <p class="b-names">Smt. Satya Rani Sachdeva<br/><span class="wo-line">W/o Late Sh. Kasturi Lal Sachdeva</span></p>
+          </div>
+          <div class="blessing-group">
+            <span class="b-role">GROOM'S PARENTS</span>
+            <p class="b-names">Mrs. Kavita &amp; Mr. Ajay Sachdeva</p>
+          </div>
+          <div class="blessing-group">
+            <span class="b-role">BRIDE'S PARENTS</span>
+            <p class="b-names">Mrs. Lucky &amp; Mr. Anil Grover</p>
+          </div>
+          <div class="blessing-group">
+            <span class="b-role">WARMEST INVITATION BY</span>
+            <p class="b-names">Sachdeva Family</p>
+          </div>
+        </div>
+
+
+      </div>
+    </section>
+
+    <div class="lotus-divider" aria-hidden="true"><span>❁ ━━ ❖ ━━ ❁</span></div>
+  </div>
+
+  <!-- Full-Screen Velvet Lightbox Modal -->
+  <div id="photoLightbox" class="velvet-lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <button type="button" id="closeLightboxBtn" class="lightbox-close" aria-label="Close Photo">&times;</button>
+    <div class="lightbox-frame">
+      <img id="lightboxImg" src="" alt="Couple Full View" />
+      <p id="lightboxCaption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+
+  <audio id="aurum-audio" src="song.mp3" preload="auto" loop></audio>
+</body>
+</html>

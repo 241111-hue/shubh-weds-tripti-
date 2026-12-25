@@ -1164,23 +1164,47 @@ html, body {
   left: 50% !important;
   transform: translateX(-50%) !important;
   width: 100% !important;
-  max-width: 440px !important;
+  max-width: 480px !important;
   height: 100dvh !important;
-  background: transparent !important;
+  background: #0d0507 !important;
   perspective: 1400px !important;
-  transition: opacity 0.25s ease, visibility 0.25s ease !important;
+  overflow: hidden !important;
+  transition: opacity 0.35s ease, visibility 0.35s ease !important;
 }
 
-@media (min-width: 768px) {
-  .gate-overlay {
-    max-width: 480px !important;
-  }
+.gate-overlay::before {
+  content: "" !important;
+  position: fixed !important;
+  inset: 0 !important;
+  background: #0d0507 !important;
+  z-index: -1 !important;
+}
+
+.gate-overlay.opening {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+.gate-overlay.opening::before {
+  opacity: 0 !important;
+}
+
+.gate-overlay.opened,
+.gate-overlay.gate-hidden,
+#gateOverlay.is-open,
+#gateOverlay.gate-hidden {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 .gate-door {
   width: 50.2% !important;
   background-size: 200% 100% !important;
   background-repeat: no-repeat !important;
+  transition: transform 1.05s cubic-bezier(0.65, 0, 0.35, 1) !important;
+  backface-visibility: hidden;
 }
 
 .gate-left {
@@ -1197,13 +1221,15 @@ html, body {
   overflow: clip !important;
 }
 
-.hero-palace-img {
+.hero-palace-img,
+.event-card img,
+.carousel-track img {
   width: 100% !important;
-  height: 100% !important;
+  height: auto !important;
+  max-width: 100% !important;
   object-fit: cover !important;
   object-position: center center !important;
 }
-
 /* AURUM_INVITE_CARD_SHELL */
 @media (min-width: 640px) {
   body {
@@ -1222,7 +1248,6 @@ html, body {
     box-shadow: 0 0 60px rgba(0, 0, 0, 0.5) !important;
   }
 }
-
 /* AURUM_EVENT_BOX_CONSISTENCY */
 .event-details-box,
 .event-meta-box {
@@ -1268,7 +1293,6 @@ html, body {
 /* AURUM_WEDDING_CARD_CLEAN_BG */
 .event-card.diya-glow-card,
 .event-card[data-event-date="2027-02-09"] {
-  margin-top: 22px;
   background: var(--card-white) !important;
   background-image: none !important;
   animation: none !important;
@@ -1276,10 +1300,4 @@ html, body {
     0 14px 36px rgba(122, 12, 36, 0.14),
     inset 0 0 0 4px var(--card-white),
     inset 0 0 0 5.5px rgba(216, 27, 96, 0.35) !important;
-}
-
-body.gate-locked {
-  overflow: hidden !important;
-  height: 100dvh !important;
-  touch-action: none;
 }

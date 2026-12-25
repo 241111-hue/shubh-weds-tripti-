@@ -450,7 +450,7 @@ document.addEventListener('DOMContentLoaded', () => {
       SHARE_INVITE_URL
     ].join('\n');
     const cleanNum = RSVP_WHATSAPP_NUMBER.replace(/\D/g, '');
-    const waUrl = `https://wa.me/${cleanNum}?text=${encodeURIComponent(shareText)}`;
+    const waUrl = `https://wa.me/919910888417${cleanNum}?text=${encodeURIComponent(shareText)}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
     showRoyalToast('Opening WhatsApp Share 💬');
   });
@@ -534,7 +534,7 @@ document.addEventListener('DOMContentLoaded', () => {
       `*Wishes:* ${msg || 'Heartiest Congratulations!'}`
     ];
     const cleanNum = RSVP_WHATSAPP_NUMBER.replace(/\D/g, '');
-    const waBase = cleanNum ? `https://wa.me/${cleanNum}` : 'https://wa.me/';
+    const waBase = cleanNum ? `https://wa.me/919910888417${cleanNum}` : 'https://wa.me/919910888417';
     window.open(`${waBase}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
     showRoyalToast('WhatsApp RSVP Ready ✨');
   });
