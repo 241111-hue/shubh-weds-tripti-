@@ -322,27 +322,30 @@ img {
 /* ================= GATE & WAX SEAL OVERLAY ================= */
 .gate-overlay {
   position: fixed;
-  inset: 0;
-  width: 100vw;
-  max-width: 100vw;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 440px;
   height: 100dvh;
-  background: #0d0507;
+  background: transparent;
+  perspective: 1400px;
   z-index: 1500;
   overflow: hidden;
   opacity: 1;
-  transition: opacity 0.35s ease, visibility 0.35s ease;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
 }
 
 .gate-overlay::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background: #0d0507;
-  z-index: -1;
+  content: none;
 }
 
 @media (min-width: 768px) {
   .gate-overlay { max-width: 480px; }
+}
+
+.gate-overlay.opening {
+  pointer-events: none;
 }
 
 .gate-overlay.opened {
@@ -361,8 +364,9 @@ img {
   background-size: 200% 100%;
   background-repeat: no-repeat;
   box-shadow: inset 0 0 45px rgba(20, 4, 8, 0.55);
-  transition: transform 1.6s cubic-bezier(0.65, 0, 0.35, 1);
+  transition: transform 1.05s cubic-bezier(0.65, 0, 0.35, 1);
   z-index: 5;
+  backface-visibility: hidden;
 }
 
 .gate-left { left: 0; background-position: left center; transform-origin: left center; }
@@ -381,7 +385,7 @@ img {
   display: flex;
   flex-direction: column;
   align-items: center;
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transition: opacity 0.45s ease, transform 0.45s ease;
 }
 
 .gate-overlay.opening .ribbon-wrapper { opacity: 0; transform: translateY(-50%) scale(1.08); }
@@ -1149,6 +1153,7 @@ html, body {
 #gateOverlay.gate-hidden,
 .gate-overlay.open,
 .gate-overlay.opened {
+  display: none !important;
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
@@ -1159,14 +1164,16 @@ html, body {
   left: 50% !important;
   transform: translateX(-50%) !important;
   width: 100% !important;
-  max-width: 100vw !important;
+  max-width: 440px !important;
   height: 100dvh !important;
-  transition: opacity 0.35s ease, visibility 0.35s ease !important;
+  background: transparent !important;
+  perspective: 1400px !important;
+  transition: opacity 0.25s ease, visibility 0.25s ease !important;
 }
 
 @media (min-width: 768px) {
   .gate-overlay {
-    max-width: 100vw !important;
+    max-width: 480px !important;
   }
 }
 

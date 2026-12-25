@@ -232,7 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setTimeout(() => {
       gateOverlay.classList.add('opened');
-    }, 1150);
+    }, 980);
   }
   waxSealBtn?.addEventListener('click', openRoyalGate);
   gateOverlay?.addEventListener('click', openRoyalGate);
