@@ -130,6 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
     vinylDisc?.classList.add('spinning');
     musicToggle?.classList.add('playing-glow');
     if (aurumAudio) {
+      aurumAudio.loop = true;
       aurumAudio.muted = false;
       aurumAudio.volume = 1;
       const p = aurumAudio.play();
@@ -232,6 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
     startWeddingMusic();
     setTimeout(() => {
       if (aurumAudio && aurumAudio.paused) {
+        aurumAudio.loop = true;
         aurumAudio.play().catch(() => {});
       }
     }, 250);
@@ -462,8 +464,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ].join('\n');
     const cleanNum = RSVP_WHATSAPP_NUMBER.replace(/\D/g, '');
     const waUrl = cleanNum
-      ? `https://wa.me/${cleanNum}?text=${encodeURIComponent(shareText)}`
-      : `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+      ? `https://wa.me/919910888417${cleanNum}?text=${encodeURIComponent(shareText)}`
+      : `https://wa.me/919910888417?text=${encodeURIComponent(shareText)}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
     showRoyalToast('Opening WhatsApp Share 💬');
   });
@@ -547,7 +549,7 @@ document.addEventListener('DOMContentLoaded', () => {
       `*Wishes:* ${msg || 'Heartiest Congratulations!'}`
     ];
     const cleanNum = RSVP_WHATSAPP_NUMBER.replace(/\D/g, '');
-    const waBase = cleanNum ? `https://wa.me/${cleanNum}` : 'https://wa.me/';
+    const waBase = cleanNum ? `https://wa.me/919910888417${cleanNum}` : 'https://wa.me/919910888417';
     window.open(`${waBase}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
     showRoyalToast('WhatsApp RSVP Ready ✨');
   });
@@ -558,7 +560,7 @@ document.addEventListener('DOMContentLoaded', () => {
       'BEGIN:VCARD',
       'VERSION:3.0',
       'FN:Shubh & Tripti Royal Wedding',
-      'ORG:Grover Family - Ghaziabad',
+      'ORG:Sachdeva Family - Ghaziabad',
       `TEL;TYPE=CELL:+${cleanNum}`,
       'ADR;TYPE=WORK:;;The Aurum, Raj Nagar Extension;Ghaziabad;Uttar Pradesh;;India',
       'END:VCARD'

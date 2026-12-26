@@ -22,6 +22,13 @@ TARGET_HASHTAG = "#triptikeshubhdin"
 TARGET_VENUE = "Crystal Hall by Red Carpets Continental"
 PHOTO_CAPTION = "Shubh &amp; Tripti • Forever Begins"
 
+EVENT_IMAGE_MAP = {
+    "2027-02-02": "Sunderkand.jpeg",
+    "2027-02-05": "Sagan ceremony.jpeg",
+    "2027-02-08": "Mehendi.jpeg",
+    "2027-02-09": "Wedding.jpeg",
+}
+
 SUNDERKAND_BOX_HTML = """<div class="event-details-box">
   <p><strong>SUNDERKAND PAATH:</strong> 3:30 PM</p>
   <p><strong>AARTI AND PRASAD:</strong> 7:00 PM ONWARDS</p>
@@ -31,14 +38,7 @@ SUNDERKAND_BOX_HTML = """<div class="event-details-box">
 SAGAN_BOX_HTML = """<div class="event-details-box">
   <p><strong>SAGAN CEREMONY:</strong> 5:30 PM</p>
   <p><strong>DINNER:</strong> 8:00 PM ONWARDS</p>
-  <p><strong>HOSTED BY:</strong> MRS. KAVITA &amp; MR. AJAY SACHDEVA</p>
   <p><strong>EVENING:</strong> DRINKS, DANCE &amp; DINE</p>
-</div>"""
-
-HALDI_BOX_HTML = """<div class="wedding-sub-timings">
-  <div><strong>HALDI &amp; GHADOLI:</strong> 12:00 NOON (FOLLOWED BY LUNCH)</div>
-  <div><strong>DHOLKI NIGHT:</strong> 7:00 PM ONWARDS (FOLLOWED BY DINNER)</div>
-  <div><strong>VIBE:</strong> BANNE, TAPPE TE BOLIYAN &amp; DHOLKI</div>
 </div>"""
 
 
@@ -65,13 +65,14 @@ def detect_image_file(stem: str, default_ext: str) -> str:
     return f"{stem}{default_ext}"
 
 
-def backup_file(path: Path) -> str:
+def read_and_optional_backup(path: Path, make_backup: bool) -> str:
     if not path.exists():
         return ""
     content = path.read_text(encoding="utf-8", errors="ignore")
-    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    bak = path.with_name(f"{path.name}.bak_{stamp}")
-    bak.write_text(content, encoding="utf-8")
+    if make_backup:
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        bak = path.with_name(f"{path.name}.bak_{stamp}")
+        bak.write_text(content, encoding="utf-8")
     return content
 
 
@@ -233,81 +234,18 @@ def fix_onwards_in_timing(html: str) -> str:
         return f'<p class="event-time">{cleaned}</p>'
 
     html = re.sub(r'<p class="event-time">(.*?)</p>', _clean, html, flags=re.DOTALL | re.IGNORECASE)
-
-    def _clean_lines(m: re.Match) -> str:
-        block = m.group(0)
-        matches = list(re.finditer(r"\bONWARDS\b", block, flags=re.IGNORECASE))
-        if len(matches) <= 1:
-            return block
-        for prev in matches[:-1]:
-            block = block[: prev.start()] + block[prev.end() :]
-        block = re.sub(r"[ \t]{2,}", " ", block)
-        return block
-
-    html = re.sub(
-        r'<div[^>]*class=["\'][^"\']*(?:event-details|event-meta|event-card)[^"\']*["\'][^>]*>.*?(?=<img\b|</div>\s*</div>)',
-        _clean_lines,
-        html,
-        flags=re.DOTALL | re.IGNORECASE,
-    )
-    html = re.sub(
-        r"(BHAAT CEREMONY:\s*[^<\n]*?)\bONWARDS\b([^<\n]*?<br\s*/?>\s*MEHENDI CEREMONY:[^<\n]*?\bONWARDS\b)",
-        r"\1\2",
-        html,
-        flags=re.IGNORECASE,
-    )
     return html
 
 
 def fix_broken_bhaat_div(html: str) -> str:
     html = re.sub(
         r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-08"[^>]*>\s*<div class="timeline-node">❖)(\s*<h3 class="event-script">)',
-        r'\1</div>\2',
+        r"\1</div>\2",
         html,
         count=1,
         flags=re.IGNORECASE | re.DOTALL,
     )
-
-    html = re.sub(
-        r'(<p class="event-date">7 FEBRUARY 2027</p>\s*)(?:<p class="event-time">.*?</p>\s*)?(?:7:00 PM ONWARDS</div>\s*)?(?:<div><strong>HOSTED BY:</strong>.*?</div>\s*)?(?:<div><strong>EVENING:</strong>.*?</div>\s*)?</div>\s*',
-        r'\1\n          <div class="wedding-sub-timings">\n            <div><strong>BHAAT CEREMONY:</strong> 5:00 PM</div>\n            <div><strong>MEHENDI CEREMONY:</strong> 7:00 PM ONWARDS</div>\n            <div><strong>HOSTED BY:</strong> AARCHIK SACHDEVA</div>\n            <div><strong>EVENING:</strong> DRINKS, DANCE &amp; DINE</div>\n          </div>\n\n          ',
-        html,
-        flags=re.IGNORECASE | re.DOTALL,
-    )
-
-    def _clean_haldi_card(m: re.Match) -> str:
-        open_tag, body, end_marker = m.group(1), m.group(2), m.group(3)
-        body = remove_divs_by_class_within(body, "wedding-sub-timings")
-        body = re.sub(
-            r'<(?:div|p)[^>]*>\s*(?:<strong>)?(?:HALDI\s*&amp;\s*GHADOLI|DHOLKI NIGHT|VIBE):.*?</(?:div|p)>\s*',
-            "",
-            body,
-            flags=re.IGNORECASE | re.DOTALL,
-        )
-        body = re.sub(r"(?:\s*</div>)+", "", body)
-        date_pat = re.compile(r'(<p class="event-date">.*?</p>)', re.DOTALL | re.IGNORECASE)
-        indented = "\n          " + HALDI_BOX_HTML.replace("\n", "\n          ") + "\n\n          "
-        if date_pat.search(body):
-            body = date_pat.sub(rf"\1{indented}", body, count=1)
-        else:
-            body = indented + body
-        return f"{open_tag}{body}{end_marker}"
-
-    html = re.sub(
-        r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-08"[^>]*>)(.*?)(<div class="event-art-frame\b|<img\b|<div class="venue-block\b)',
-        _clean_haldi_card,
-        html,
-        count=1,
-        flags=re.DOTALL | re.IGNORECASE,
-    )
-
-    return re.sub(
-        r'(<div class="wedding-sub-timings">\s*)'
-        r'<div><strong>BHAAT CEREMONY:</strong>\s*([^<]+?)\s*<div><strong>MEHENDI CEREMONY:</strong>\s*([^<]+?)</div>',
-        r'\1<div><strong>BHAAT CEREMONY:</strong> \2</div>\n        <div><strong>MEHENDI CEREMONY:</strong> \3</div>',
-        html,
-        flags=re.IGNORECASE,
-    )
+    return html
 
 
 def polish_photo_caption(html: str) -> str:
@@ -342,32 +280,24 @@ def _replace_card_timing_with_box(html: str, date_attr: str, box_html: str) -> s
 
 
 def apply_card_timing_tweaks(html: str) -> str:
-    html = re.sub(
-        r'(7\s+FEBRUARY\s+2027\s*</p>\s*)<p[^>]*class="[^"]*(?:sub|subtitle|timing)[^"]*"[^>]*>.*?</p>',
-        r"\1",
-        html,
-        flags=re.IGNORECASE | re.DOTALL,
-    )
-    html = re.sub(
-        r'(8\s+FEBRUARY\s+2027\s*</p>\s*)<p[^>]*class="[^"]*(?:sub|subtitle|timing)[^"]*"[^>]*>.*?</p>',
-        r"\1",
-        html,
-        flags=re.IGNORECASE | re.DOTALL,
-    )
-    html = re.sub(
-        r"5:30\s*PM\s*(?:&bull;|•|·)\s*DINNER\s*8:00\s*PM\s*ONWARDS",
-        "5:30 PM &bull; 8:00 PM DINNER ONWARDS",
-        html,
-        flags=re.IGNORECASE,
-    )
     html = _replace_card_timing_with_box(html, "2027-02-02", SUNDERKAND_BOX_HTML)
     html = _replace_card_timing_with_box(html, "2027-02-05", SAGAN_BOX_HTML)
     return html
 
 
-def patch_index_html(banner_file: str, base_url: str) -> None:
+def patch_event_images(html: str) -> str:
+    for date_attr, img_name in EVENT_IMAGE_MAP.items():
+        card_pat = re.compile(
+            rf'(<div class="event-card[^"]*"[^>]*data-event-date="{re.escape(date_attr)}"[^>]*>.*?<img\s+src=")[^"]+(")',
+            re.DOTALL | re.IGNORECASE,
+        )
+        html = card_pat.sub(rf"\g<1>{img_name}\2", html, count=1)
+    return html
+
+
+def patch_index_html(banner_file: str, base_url: str, make_backup: bool) -> None:
     path = BASE / "index.html"
-    html = backup_file(path)
+    html = read_and_optional_backup(path, make_backup)
     if not html:
         return
 
@@ -403,364 +333,71 @@ def patch_index_html(banner_file: str, base_url: str) -> None:
     html = shift_wo_below(html)
     html = html.replace("#ShubhKiTripti", TARGET_HASHTAG).replace("#shubhkitripti", TARGET_HASHTAG)
     html = ensure_standalone_instagram_button(html)
-    html = (
-        html.replace("Sachdeva &amp; Grover Family", "Sachdeva Family")
-        .replace("Sachdeva & Grover Family", "Sachdeva Family")
-        .replace("Grover Family &bull; Sachdeva Family", "Sachdeva Family")
-    )
-
-    html = re.sub(
-        r'(<span class="b-role">WARMEST INVITATION BY</span>\s*<p class="b-names">)Grover Family(</p>)',
-        r"\1Sachdeva Family\2",
-        html,
-        flags=re.IGNORECASE,
-    )
-    html = re.sub(
-        r'(<p id="lifafaBlessingText">.*?—\s*)Grover Family(</p>)',
-        r"\1Sachdeva Family\2",
-        html,
-        flags=re.DOTALL | re.IGNORECASE,
-    )
-
-    html = re.sub(
-        r'(<div class="event-card[^"]*"[^>]*data-event-date=")2027-01-26("[^>]*>.*?<p class="event-date">).*?(</p>)',
-        lambda m: f"{m.group(1)}2027-02-02{m.group(2)}2 FEBRUARY 2027{m.group(3)}",
-        html,
-        count=1,
-        flags=re.DOTALL,
-    )
-    html = re.sub(
-        r'(<div class="event-status-badge"[^>]*data-date=")2027-01-26("[^>]*data-label=")26 JAN("[^>]*>).*?(</div>)',
-        lambda m: f"{m.group(1)}2027-02-02{m.group(2)}02 FEB{m.group(3)}UPCOMING &bull; 02 FEB{m.group(4)}",
-        html,
-        count=1,
-        flags=re.DOTALL,
-    )
-
-    html = re.sub(
-        r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-05"[^>]*>.*?<h4 class="venue-name">).*?(</h4>)',
-        rf"\g<1>{TARGET_VENUE.upper()}\2",
-        html,
-        count=1,
-        flags=re.DOTALL,
-    )
-
-    html = re.sub(
-        r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-07"[^>]*>.*?<p class="event-date">).*?(</p>)',
-        r"\g<1>7 FEBRUARY 2027\2",
-        html,
-        count=1,
-        flags=re.DOTALL,
-    )
-
-    html = re.sub(
-        r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-08"[^>]*>.*?<p class="event-date">).*?(</p>)',
-        r"\g<1>8 FEBRUARY 2027\2",
-        html,
-        count=1,
-        flags=re.DOTALL,
-    )
-
-    html = re.sub(
-        r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-09"[^>]*>.*?<strong>SEHRABANDI:</strong>\s*)[^<]+(</div>)',
-        r"\g<1>2:00 PM\2",
-        html,
-        count=1,
-        flags=re.DOTALL | re.IGNORECASE,
-    )
-    html = re.sub(
-        r'(<div class="event-card[^"]*"[^>]*data-event-date="2027-02-09"[^>]*>.*?<strong>GHUDCHADHI:</strong>\s*)[^<]+(</div>)',
-        r"\g<1>3:00 PM\2",
-        html,
-        count=1,
-        flags=re.DOTALL | re.IGNORECASE,
-    )
-
-    caricature_file = detect_image_file("Caricature", ".jpeg")
-    html = re.sub(
-        r'(<div class="caricature-frame">\s*<img\s+src=")[^"]+(")',
-        rf"\g<1>{caricature_file}\2",
-        html,
-        count=1,
-        flags=re.DOTALL,
-    )
-
-    first_photo = detect_image_file("1", ".jpeg")
-    track_match = re.search(
-        r'(<div class="carousel-track" id="carouselTrack">)(.*?)(</div>\s*</div>)',
-        html,
-        flags=re.DOTALL,
-    )
-    if track_match:
-        single_slide = (
-            '\n            <div class="photo-slide active" data-index="0">\n'
-            f'              <img src="{first_photo}" alt="{PHOTO_CAPTION}" class="lightbox-trigger" decoding="async" />\n'
-            '              <span class="zoom-hint-badge">🔍</span>\n'
-            '            </div>\n          '
-        )
-        html = (
-            html[: track_match.start(2)]
-            + single_slide
-            + html[track_match.end(2) :]
-        )
-    html = remove_div_by_class(html, "carousel-dots")
-    html = re.sub(
-        r'(<div class="carousel-wrapper" id="carouselWrapper">.*?</div>\s*</div>)\s*</div>',
-        r"\1",
-        html,
-        count=1,
-        flags=re.DOTALL,
-    )
-
-    html = re.sub(r'\s*<div class="event-status-badge"[^>]*>.*?</div>', "", html, flags=re.DOTALL)
     html = fix_onwards_in_timing(html)
     html = fix_broken_bhaat_div(html)
     html = polish_photo_caption(html)
     html = apply_card_timing_tweaks(html)
-
+    html = patch_event_images(html)
     html = strip_and_replace_phones(html)
     path.write_text(html, encoding="utf-8")
 
 
-def patch_style_css() -> None:
+def patch_style_css(make_backup: bool) -> None:
     path = BASE / "style.css"
-    css = backup_file(path)
+    css = read_and_optional_backup(path, make_backup)
     if not css:
         return
-
-    marker = "/* AURUM_INSTA_STANDALONE_AND_WO */"
-    addition = f"""{marker}
-#waxSealBtn,
-.wax-seal {{
-  display: none !important;
-}}
-
-#gateOverlay.gate-hidden,
-.gate-overlay.gate-hidden {{
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}}
-
-.wo-line {{
-  display: inline-block;
-  margin-top: 3px;
-  font-size: 0.92em;
-  font-style: italic;
-}}
-
-.instagram-standalone-wrap {{
-  margin: 14px auto 6px;
-  width: 100%;
-  max-width: 340px;
-}}
-
-.instagram-standalone-btn {{
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 15px 22px;
-  border-radius: 30px;
-  border: 2px solid var(--gold-light);
-  background: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af);
-  color: #fff;
-  text-decoration: none;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.9px;
-  box-shadow: 0 10px 24px rgba(129, 52, 175, 0.32);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}}
-
-.instagram-standalone-btn:active {{
-  transform: scale(0.98);
-}}
-"""
-    if marker not in css:
-        css = css.rstrip() + "\n\n" + addition
 
     box_marker = "/* AURUM_EVENT_BOX_CONSISTENCY */"
     box_fix = f"""{box_marker}
 .event-details-box,
 .event-meta-box {{
-  background: #fdf1e7;
-  border: 1px solid rgba(198, 156, 109, 0.45);
-  border-radius: 14px;
-  padding: 14px 16px;
-  margin: 12px auto 14px;
+  margin: 10px 0 18px;
+  padding: 12px 14px;
+  background: rgba(217, 119, 6, 0.11);
+  border: 1px solid rgba(217, 119, 6, 0.45);
+  border-radius: 12px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  line-height: 1.9;
+  letter-spacing: 1px;
+  color: var(--text-dark);
   text-align: center;
-  max-width: 92%;
 }}
 
 .event-details-box p,
 .event-meta-box p {{
-  margin: 5px 0;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 12px;
-  letter-spacing: 0.7px;
-  line-height: 1.45;
-  color: #5b232d;
+  margin: 0;
+}}
+
+.event-details-box strong,
+.event-meta-box strong {{
+  color: var(--maroon);
+  font-weight: 700;
+}}
+
+.city-journey,
+.city-journey .city-badge,
+.city-journey.luxury-border {{
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}}
+
+.city-journey::before,
+.city-journey::after,
+.city-journey .city-badge::before,
+.city-journey .city-badge::after {{
+  content: none !important;
+  display: none !important;
 }}
 """
-    if box_marker not in css:
+    old_box_pat = re.compile(r"/\* AURUM_EVENT_BOX_CONSISTENCY \*/.*?(?=\n/\*|\Z)", re.DOTALL)
+    if old_box_pat.search(css):
+        css = old_box_pat.sub(box_fix.strip(), css, count=1)
+    else:
         css = css.rstrip() + "\n\n" + box_fix
-
-    scroll_marker = "/* AURUM_HERO_SCROLL_CUE_FIX */"
-    scroll_fix = f"""{scroll_marker}
-.hero-section {{
-  height: 100vh;
-  height: 100dvh;
-  min-height: 540px;
-  overflow: clip;
-  margin-bottom: 14px;
-}}
-
-.scroll-cue {{
-  position: absolute;
-  bottom: 22px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 25;
-}}
-"""
-    if scroll_marker not in css:
-        css = css.rstrip() + "\n\n" + scroll_fix
-
-    overflow_marker = "/* AURUM_GATE_AND_OVERFLOW_FIX */"
-    overflow_fix = f"""{overflow_marker}
-html, body {{
-  max-width: 100%;
-  overflow-x: clip;
-}}
-
-.app-shell,
-.section-blush,
-.events-section,
-.events-timeline-wrap,
-.event-card,
-.carousel-wrapper {{
-  max-width: 100%;
-  box-sizing: border-box;
-}}
-
-#gateOverlay.is-open,
-#gateOverlay.gate-hidden,
-.gate-overlay.open {{
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}}
-"""
-    if overflow_marker not in css:
-        css = css.rstrip() + "\n\n" + overflow_fix
-
-    card_fit_marker = "/* AURUM_DESKTOP_CARD_FIT_FIX */"
-    card_fit_fix = f"""{card_fit_marker}
-.gate-overlay {{
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  width: 100% !important;
-  max-width: 480px !important;
-  height: 100dvh !important;
-}}
-
-.gate-door {{
-  width: 50.2% !important;
-  background-size: 200% 100% !important;
-  background-repeat: no-repeat !important;
-}}
-
-.gate-left {{
-  background-position: left center !important;
-}}
-
-.gate-right {{
-  background-position: right center !important;
-}}
-
-.hero-section {{
-  height: 100dvh !important;
-  min-height: 540px !important;
-  overflow: clip !important;
-}}
-
-.hero-palace-img,
-.event-card img,
-.carousel-track img {{
-  width: 100% !important;
-  height: auto !important;
-  max-width: 100% !important;
-  object-fit: cover !important;
-  object-position: center center !important;
-}}
-"""
-    if card_fit_marker not in css:
-        css = css.rstrip() + "\n\n" + card_fit_fix
-
-    blessings_marker = "/* AURUM_BLESSINGS_CARD_FIT */"
-    blessings_fix = f"""{blessings_marker}
-.app-shell > section,
-.blessings-section,
-.blessings-card,
-.blessing-card,
-.blessings-wrap {{
-  width: 100% !important;
-  max-width: 100% !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
-  box-sizing: border-box !important;
-}}
-"""
-    if blessings_marker not in css:
-        css = css.rstrip() + "\n\n" + blessings_fix
-
-    card_shell_marker = "/* AURUM_INVITE_CARD_SHELL */"
-    card_shell_fix = f"""{card_shell_marker}
-@media (min-width: 640px) {{
-  body {{
-    background: #14080b !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    display: flex !important;
-    justify-content: center !important;
-  }}
-
-  .app-shell {{
-    width: 100% !important;
-    max-width: 480px !important;
-    margin: 0 auto !important;
-    overflow-x: clip !important;
-    box-shadow: 0 0 60px rgba(0, 0, 0, 0.5) !important;
-  }}
-}}
-"""
-    old_shell_pat = re.compile(r"/\* AURUM_INVITE_CARD_SHELL \*/.*?(?=\n/\*|\Z)", re.DOTALL)
-    if old_shell_pat.search(css):
-        css = old_shell_pat.sub(card_shell_fix.strip(), css, count=1)
-    else:
-        css = css.rstrip() + "\n\n" + card_shell_fix
-
-    glow_fix_marker = "/* AURUM_WEDDING_CARD_CLEAN_BG */"
-    glow_fix = f"""{glow_fix_marker}
-.event-card.diya-glow-card,
-.event-card[data-event-date="2027-02-09"] {{
-  background: var(--card-white) !important;
-  background-image: none !important;
-  animation: none !important;
-  box-shadow:
-    0 14px 36px rgba(122, 12, 36, 0.14),
-    inset 0 0 0 4px var(--card-white),
-    inset 0 0 0 5.5px rgba(216, 27, 96, 0.35) !important;
-}}
-"""
-    old_glow_pat = re.compile(r"/\* AURUM_WEDDING_CARD_CLEAN_BG \*/.*?(?=\n/\*|\Z)", re.DOTALL)
-    if old_glow_pat.search(css):
-        css = old_glow_pat.sub(glow_fix.strip(), css, count=1)
-    else:
-        css = css.rstrip() + "\n\n" + glow_fix
 
     path.write_text(css, encoding="utf-8")
 
@@ -774,9 +411,9 @@ def verify_script_syntax(path: Path) -> None:
         raise RuntimeError(f"script.js syntax check failed:\n{res.stderr.strip()}")
 
 
-def patch_script_js() -> None:
+def patch_script_js(make_backup: bool) -> None:
     path = BASE / "script.js"
-    js = backup_file(path)
+    js = read_and_optional_backup(path, make_backup)
     if not js:
         return
     js = re.sub(
@@ -790,50 +427,18 @@ def patch_script_js() -> None:
     verify_script_syntax(path)
 
 
-def fix_duplicate_wa_number_in_js() -> None:
-    path = BASE / "script.js"
-    js = backup_file(path)
-    if not js:
-        return
-    js = re.sub(
-        r"(https?://(?:wa\.me/|api\.whatsapp\.com/send\?phone=))(\d{10,15})\2+",
-        r"\g<1>\g<2>",
-        js,
-    )
-    js = re.sub(
-        r"https://wa\.me/\d+\$\{RSVP_WHATSAPP_NUMBER\}",
-        r"https://wa.me/${RSVP_WHATSAPP_NUMBER}",
-        js,
-    )
-    js = re.sub(
-        r"https://wa\.me/\d+\$\{cleanNum\}",
-        r"https://wa.me/${cleanNum}",
-        js,
-    )
-    js = re.sub(
-        rf"https://wa\.me/{CONTACT_PHONE_WA}\$\{{cleanNum\}}",
-        r"https://wa.me/${cleanNum}",
-        js,
-    )
-    js = strip_and_replace_phones(js)
-    path.write_text(js, encoding="utf-8")
-    verify_script_syntax(path)
-
-
 def check_media_assets(banner_file: str) -> None:
     for name in (
         "song.mp3",
         banner_file,
-        "Caricature.png",
         "Caricature.jpeg",
-        "1.jpg",
+        "Gate.jpeg",
+        "Open.jpeg",
         "1.jpeg",
-        "2.jpg",
-        "2.jpeg",
-        "3.jpg",
-        "3.jpeg",
-        "15.jpg",
-        "15.jpeg",
+        "Sunderkand.jpeg",
+        "Sagan ceremony.jpeg",
+        "Mehendi.jpeg",
+        "Wedding.jpeg",
     ):
         p = BASE / name
         print(f"[check] {name}: {'FOUND' if p.exists() else 'MISSING'}")
@@ -846,16 +451,21 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_LIVE_URL,
         help=f"Live HTTPS base URL (default: {DEFAULT_LIVE_URL})",
     )
+    parser.add_argument(
+        "--no-backup",
+        action="store_true",
+        help="Skip creating .bak_* files",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    make_backup = not args.no_backup
     banner_file = detect_banner_file()
-    patch_index_html(banner_file, args.base_url)
-    patch_style_css()
-    patch_script_js()
-    fix_duplicate_wa_number_in_js()
+    patch_index_html(banner_file, args.base_url, make_backup)
+    patch_style_css(make_backup)
+    patch_script_js(make_backup)
     check_media_assets(banner_file)
     print("Safely updated index.html, style.css, and script.js")
 
