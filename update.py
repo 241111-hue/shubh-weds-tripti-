@@ -665,45 +665,12 @@ html, body {{
   width: 100% !important;
   max-width: 480px !important;
   height: 100dvh !important;
-  background: #0d0507 !important;
-  perspective: 1400px !important;
-  overflow: hidden !important;
-  transition: opacity 0.35s ease, visibility 0.35s ease !important;
-}}
-
-.gate-overlay::before {{
-  content: "" !important;
-  position: fixed !important;
-  inset: 0 !important;
-  background: #0d0507 !important;
-  z-index: -1 !important;
-}}
-
-.gate-overlay.opening {{
-  background: transparent !important;
-  pointer-events: none !important;
-}}
-
-.gate-overlay.opening::before {{
-  opacity: 0 !important;
-}}
-
-.gate-overlay.opened,
-.gate-overlay.gate-hidden,
-#gateOverlay.is-open,
-#gateOverlay.gate-hidden {{
-  display: none !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
 }}
 
 .gate-door {{
   width: 50.2% !important;
   background-size: 200% 100% !important;
   background-repeat: no-repeat !important;
-  transition: transform 1.05s cubic-bezier(0.65, 0, 0.35, 1) !important;
-  backface-visibility: hidden;
 }}
 
 .gate-left {{
@@ -730,10 +697,7 @@ html, body {{
   object-position: center center !important;
 }}
 """
-    old_fit_pat = re.compile(r"/\* AURUM_DESKTOP_CARD_FIT_FIX \*/.*?(?=\n/\*|\Z)", re.DOTALL)
-    if old_fit_pat.search(css):
-        css = old_fit_pat.sub(card_fit_fix.strip(), css, count=1)
-    else:
+    if card_fit_marker not in css:
         css = css.rstrip() + "\n\n" + card_fit_fix
 
     blessings_marker = "/* AURUM_BLESSINGS_CARD_FIT */"
@@ -822,12 +786,6 @@ def patch_script_js() -> None:
     )
     js = js.replace("#ShubhKiTripti", TARGET_HASHTAG).replace("#shubhkitripti", TARGET_HASHTAG)
     js = strip_and_replace_phones(js)
-    js = re.sub(
-        r"requestAnimationFrame\(\s*\(\)\s*=>\s*\{\s*gateOverlay\.classList\.add\('opened'\);\s*\}\s*\);",
-        "setTimeout(() => {\n      gateOverlay.classList.add('opened');\n    }, 980);",
-        js,
-        flags=re.DOTALL,
-    )
     path.write_text(js, encoding="utf-8")
     verify_script_syntax(path)
 
@@ -838,8 +796,18 @@ def fix_duplicate_wa_number_in_js() -> None:
     if not js:
         return
     js = re.sub(
+        r"(https?://(?:wa\.me/|api\.whatsapp\.com/send\?phone=))(\d{10,15})\2+",
+        r"\g<1>\g<2>",
+        js,
+    )
+    js = re.sub(
         r"https://wa\.me/\d+\$\{RSVP_WHATSAPP_NUMBER\}",
         r"https://wa.me/${RSVP_WHATSAPP_NUMBER}",
+        js,
+    )
+    js = re.sub(
+        r"https://wa\.me/\d+\$\{cleanNum\}",
+        r"https://wa.me/${cleanNum}",
         js,
     )
     js = strip_and_replace_phones(js)
@@ -889,3 +857,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

@@ -450,7 +450,9 @@ document.addEventListener('DOMContentLoaded', () => {
       SHARE_INVITE_URL
     ].join('\n');
     const cleanNum = RSVP_WHATSAPP_NUMBER.replace(/\D/g, '');
-    const waUrl = `https://wa.me/919910888417${cleanNum}?text=${encodeURIComponent(shareText)}`;
+    const waUrl = cleanNum
+      ? `https://wa.me/919910888417${cleanNum}?text=${encodeURIComponent(shareText)}`
+      : `https://wa.me/919910888417?text=${encodeURIComponent(shareText)}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
     showRoyalToast('Opening WhatsApp Share 💬');
   });
