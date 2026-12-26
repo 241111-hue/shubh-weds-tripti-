@@ -126,17 +126,23 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function startWeddingMusic() {
-    if (isPlaying) return;
     isPlaying = true;
     vinylDisc?.classList.add('spinning');
     musicToggle?.classList.add('playing-glow');
     if (aurumAudio) {
-      aurumAudio.play().catch(() => {
-        playRoyalTempleChime();
-        chimeTimer = setInterval(playRoyalTempleChime, 2600);
-      });
+      aurumAudio.muted = false;
+      aurumAudio.volume = 1;
+      const p = aurumAudio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          playRoyalTempleChime();
+          clearInterval(chimeTimer);
+          chimeTimer = setInterval(playRoyalTempleChime, 2600);
+        });
+      }
     } else {
       playRoyalTempleChime();
+      clearInterval(chimeTimer);
       chimeTimer = setInterval(playRoyalTempleChime, 2600);
     }
   }
@@ -224,6 +230,11 @@ document.addEventListener('DOMContentLoaded', () => {
   function openRoyalGate() {
     if (!gateOverlay || gateOverlay.classList.contains('opening')) return;
     startWeddingMusic();
+    setTimeout(() => {
+      if (aurumAudio && aurumAudio.paused) {
+        aurumAudio.play().catch(() => {});
+      }
+    }, 250);
     spawnFallingPetals(18, true);
     gateOverlay.classList.add('opening');
 
@@ -451,8 +462,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ].join('\n');
     const cleanNum = RSVP_WHATSAPP_NUMBER.replace(/\D/g, '');
     const waUrl = cleanNum
-      ? `https://wa.me/919910888417${cleanNum}?text=${encodeURIComponent(shareText)}`
-      : `https://wa.me/919910888417?text=${encodeURIComponent(shareText)}`;
+      ? `https://wa.me/${cleanNum}?text=${encodeURIComponent(shareText)}`
+      : `https://wa.me/?text=${encodeURIComponent(shareText)}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
     showRoyalToast('Opening WhatsApp Share 💬');
   });
@@ -536,7 +547,7 @@ document.addEventListener('DOMContentLoaded', () => {
       `*Wishes:* ${msg || 'Heartiest Congratulations!'}`
     ];
     const cleanNum = RSVP_WHATSAPP_NUMBER.replace(/\D/g, '');
-    const waBase = cleanNum ? `https://wa.me/919910888417${cleanNum}` : 'https://wa.me/919910888417';
+    const waBase = cleanNum ? `https://wa.me/${cleanNum}` : 'https://wa.me/';
     window.open(`${waBase}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
     showRoyalToast('WhatsApp RSVP Ready ✨');
   });

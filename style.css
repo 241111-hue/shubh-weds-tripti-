@@ -1301,3 +1301,30 @@ html, body {
     inset 0 0 0 4px var(--card-white),
     inset 0 0 0 5.5px rgba(216, 27, 96, 0.35) !important;
 }
+
+/* AURUM_MEDIA_FIT_OVERRIDE */
+.hero-palace-img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+
+.event-card .event-custom-img,
+.event-card img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  display: block !important;
+}
+
+.carousel-track img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  object-fit: cover !important;
+  object-position: center 22% !important;
+}

@@ -84,7 +84,7 @@ def build_share_urls(banner_file: str, base_url: str) -> tuple[str, str]:
 
 def strip_and_replace_phones(text: str) -> str:
     text = re.sub(
-        r"https?://(?:wa\.me|api\.whatsapp\.com/send\?phone=)(?:\d*/?)+",
+        r"https?://(?:wa\.me|api\.whatsapp\.com/send\?phone=)(?:\d+(?=\$\{)|(?:\d*/?)+)",
         f"https://wa.me/{CONTACT_PHONE_WA}",
         text,
     )
@@ -810,6 +810,11 @@ def fix_duplicate_wa_number_in_js() -> None:
         r"https://wa.me/${cleanNum}",
         js,
     )
+    js = re.sub(
+        rf"https://wa\.me/{CONTACT_PHONE_WA}\$\{{cleanNum\}}",
+        r"https://wa.me/${cleanNum}",
+        js,
+    )
     js = strip_and_replace_phones(js)
     path.write_text(js, encoding="utf-8")
     verify_script_syntax(path)
@@ -857,4 +862,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
