@@ -38,7 +38,16 @@ SUNDERKAND_BOX_HTML = """<div class="event-details-box">
 SAGAN_BOX_HTML = """<div class="event-details-box">
   <p><strong>SAGAN CEREMONY:</strong> 5:30 PM</p>
   <p><strong>DINNER:</strong> 8:00 PM ONWARDS</p>
+  <p><strong>HOSTED BY:</strong> MRS. KAVITA &amp; MR. AJAY SACHDEVA</p>
   <p><strong>EVENING:</strong> DRINKS, DANCE &amp; DINE</p>
+</div>"""
+
+WEDDING_BOX_HTML = """<div class="wedding-sub-timings">
+  <div><strong>SEHRABANDI:</strong> 2:00 PM</div>
+  <div><strong>GHUDCHADHI:</strong> 3:00 PM</div>
+  <div><strong>ASSEMBLY AT VENUE:</strong> 4:00 PM</div>
+  <div><strong>PHERE:</strong> 5:00 PM</div>
+  <div><strong>DRINKS &amp; DINNER:</strong> 8:00 PM ONWARDS</div>
 </div>"""
 
 
@@ -267,9 +276,16 @@ def _replace_card_timing_with_box(html: str, date_attr: str, box_html: str) -> s
     def _patch_card(m: re.Match) -> str:
         open_tag, body, venue_tag = m.group(1), m.group(2), m.group(3)
         body = remove_divs_by_class_within(body, "event-details-box")
-        body = re.sub(r'<p class="event-time">.*?</p>\s*', "", body, flags=re.DOTALL | re.IGNORECASE)
-        date_pat = re.compile(r'(<p class="event-date">.*?</p>)', re.DOTALL | re.IGNORECASE)
+        body = remove_divs_by_class_within(body, "wedding-sub-timings")
+        if date_attr != "2027-02-09":
+            body = re.sub(r'<p class="event-time">.*?</p>\s*', "", body, flags=re.DOTALL | re.IGNORECASE)
         indented = "\n\n          " + box_html.replace("\n", "\n          ") + "\n\n          "
+        if date_attr == "2027-02-09":
+            day_pat = re.compile(r'(<p class="event-time">.*?</p>)', re.DOTALL | re.IGNORECASE)
+            if day_pat.search(body):
+                body = day_pat.sub(rf"\1{indented}", body, count=1)
+                return f"{open_tag}{body}{venue_tag}"
+        date_pat = re.compile(r'(<p class="event-date">.*?</p>)', re.DOTALL | re.IGNORECASE)
         if date_pat.search(body):
             body = date_pat.sub(rf"\1{indented}", body, count=1)
         else:
@@ -282,6 +298,7 @@ def _replace_card_timing_with_box(html: str, date_attr: str, box_html: str) -> s
 def apply_card_timing_tweaks(html: str) -> str:
     html = _replace_card_timing_with_box(html, "2027-02-02", SUNDERKAND_BOX_HTML)
     html = _replace_card_timing_with_box(html, "2027-02-05", SAGAN_BOX_HTML)
+    html = _replace_card_timing_with_box(html, "2027-02-09", WEDDING_BOX_HTML)
     return html
 
 
