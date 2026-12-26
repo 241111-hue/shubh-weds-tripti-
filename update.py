@@ -751,6 +751,7 @@ def patch_script_js(make_backup: bool) -> None:
     haldi: { title: 'Haldi, Ghadoli & Dholki • 08 Feb 2027', dates: ['2027-02-08'] },
     wedding: { title: 'Wedding & Reception • 09 Feb 2027', dates: ['2027-02-09'] },
     'sagan-wedding': { title: 'Sagan & Wedding • 05 & 09 Feb 2027', dates: ['2027-02-05', '2027-02-09'] },
+    'mehendi-haldi': { title: 'Mehendi & Haldi • 07 & 08 Feb 2027', dates: ['2027-02-07', '2027-02-08'] },
   };
   const rawEvent = (new URLSearchParams(window.location.search).get('event') || '')
     .trim()
