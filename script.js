@@ -464,8 +464,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ].join('\n');
     const cleanNum = RSVP_WHATSAPP_NUMBER.replace(/\D/g, '');
     const waUrl = cleanNum
-      ? `https://wa.me/919910888417${cleanNum}?text=${encodeURIComponent(shareText)}`
-      : `https://wa.me/919910888417?text=${encodeURIComponent(shareText)}`;
+      ? `https://wa.me/${cleanNum}?text=${encodeURIComponent(shareText)}`
+      : `https://wa.me/?text=${encodeURIComponent(shareText)}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
     showRoyalToast('Opening WhatsApp Share 💬');
   });
@@ -549,7 +549,7 @@ document.addEventListener('DOMContentLoaded', () => {
       `*Wishes:* ${msg || 'Heartiest Congratulations!'}`
     ];
     const cleanNum = RSVP_WHATSAPP_NUMBER.replace(/\D/g, '');
-    const waBase = cleanNum ? `https://wa.me/919910888417${cleanNum}` : 'https://wa.me/919910888417';
+    const waBase = cleanNum ? `https://wa.me/${cleanNum}` : 'https://wa.me/';
     window.open(`${waBase}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
     showRoyalToast('WhatsApp RSVP Ready ✨');
   });
@@ -593,4 +593,151 @@ document.addEventListener('DOMContentLoaded', () => {
       if (dotsWrap) dotsWrap.style.display = 'none';
     }
   }
+
+  /* ================= 10. ROYAL ASHIRWAD WALL (LIVE SHEET + LOCAL) ================= */
+  (function initRoyalAshirwadWall() {
+    const SHEET1_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbygx6tfRbN1Xw0GUnrTNxO_IQeTak6jcUWv33LGNJg2l5ksxcvV3GEbJUnxPrWrfkdy/exec";
+    const LOCAL_STORAGE_KEY = "aurum_ashirwad_wishes_v2";
+      const DEFAULT_BLESSINGS = [
+      {
+        name: "Smt. Satya Rani Sachdeva",
+        relation: "Grandmother",
+        message: "May Lord Ganesha bless Shubh & Tripti with eternal love, harmony, and royal happiness."
+      },
+      {
+        name: "Kavita & Ajay Sachdeva",
+        relation: "Groom's Parents",
+        message: "Heartiest blessings on your new chapter together—may every day shine as bright as today."
+      }
+    ];
+
+    const form = document.getElementById("ashirwadForm");
+    const listEl = document.getElementById("ashirwadList");
+    const statusEl = document.getElementById("ashirwadStatus");
+    const countBadge = document.getElementById("ashirwadCountBadge");
+    const submitBtn = document.getElementById("wishSubmitBtn");
+
+    if (!form || !listEl) return;
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function readLocalWishes() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        const parsed = JSON.parse(raw || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveLocalWish(wish) {
+      const current = readLocalWishes();
+      current.unshift(wish);
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(current.slice(0, 100)));
+    }
+
+    function mergeWishes(remoteWishes) {
+      const localWishes = readLocalWishes();
+      const combined = [...(Array.isArray(remoteWishes) ? remoteWishes : []), ...localWishes, ...DEFAULT_BLESSINGS];
+      const seen = new Set();
+      return combined.filter((item) => {
+        if (!item || !item.name || !item.message) return false;
+        const key = `${String(item.name).trim().toLowerCase()}|${String(item.message).trim().toLowerCase()}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    function setStatus(msg) {
+      if (!statusEl) return;
+      statusEl.textContent = msg || "";
+      statusEl.style.display = msg ? "block" : "none";
+    }
+
+    function renderWishes(wishes) {
+      const finalList = Array.isArray(wishes) ? wishes : [];
+      if (countBadge) {
+        countBadge.textContent = `${finalList.length} ${finalList.length === 1 ? "Blessing" : "Blessings"}`;
+      }
+      if (!finalList.length) {
+        listEl.innerHTML = "";
+        return;
+      }
+      listEl.innerHTML = finalList
+        .map(
+          (w) => `
+            <article class="ashirwad-item">
+              <div class="ashirwad-meta">
+                <strong>❖ ${escapeHtml(w.name)}</strong>
+                ${w.relation ? `<span class="ashirwad-relation">${escapeHtml(w.relation)}</span>` : ""}
+              </div>
+              <p class="ashirwad-msg">“${escapeHtml(w.message)}”</p>
+            </article>
+          `
+        )
+        .join("");
+    }
+
+    async function loadWishes() {
+      setStatus("");
+      renderWishes(mergeWishes([]));
+
+      try {
+        const res = await fetch(`${SHEET1_WEB_APP_URL}?t=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.wishes)) {
+          renderWishes(mergeWishes(data.wishes));
+        }
+      } catch (_) {
+        // Offline / Sheet error pe koi fake status message nahi dikhana
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        name: (document.getElementById("wishName")?.value || "").trim(),
+        relation: (document.getElementById("wishRelation")?.value || "").trim(),
+        message: (document.getElementById("wishMessage")?.value || "").trim(),
+      };
+      if (!payload.name || !payload.message) return;
+
+      if (submitBtn) submitBtn.disabled = true;
+      setStatus("Pinning your blessing...");
+
+      // Instant local pin so user sees it right away + counter increments automatically
+      saveLocalWish(payload);
+      renderWishes(mergeWishes([]));
+
+      try {
+        await fetch(SHEET1_WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+        });
+        form.reset();
+        setStatus("✨ Blessing pinned");
+        setTimeout(() => {
+          setStatus("");
+          loadWishes();
+        }, 1600);
+      } catch (_) {
+        setStatus("✨ Saved on this device");
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+
+    loadWishes();
+  })();
 });

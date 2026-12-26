@@ -22,12 +22,18 @@ TARGET_HASHTAG = "#triptikeshubhdin"
 TARGET_VENUE = "Crystal Hall by Red Carpets Continental"
 PHOTO_CAPTION = "Shubh &amp; Tripti • Forever Begins"
 
-EVENT_IMAGE_MAP = {
-    "2027-02-02": "Sunderkand.jpeg",
-    "2027-02-05": "Sagan ceremony.jpeg",
-    "2027-02-08": "Mehendi.jpeg",
-    "2027-02-09": "Wedding.jpeg",
-}
+DEFAULT_BLESSINGS_JS = """const DEFAULT_BLESSINGS = [
+      {
+        name: "Smt. Satya Rani Sachdeva",
+        relation: "Grandmother",
+        message: "May Lord Ganesha bless Shubh & Tripti with eternal love, harmony, and royal happiness."
+      },
+      {
+        name: "Kavita & Ajay Sachdeva",
+        relation: "Groom's Parents",
+        message: "Heartiest blessings on your new chapter together—may every day shine as bright as today."
+      }
+    ];"""
 
 SUNDERKAND_BOX_HTML = """<div class="event-details-box">
   <p><strong>SUNDERKAND PAATH:</strong> 3:30 PM</p>
@@ -74,6 +80,17 @@ def detect_image_file(stem: str, default_ext: str) -> str:
     return f"{stem}{default_ext}"
 
 
+def build_event_image_map() -> dict[str, str]:
+    mehendi_img = detect_image_file("Mehendi", ".jpeg")
+    return {
+        "2027-02-02": detect_image_file("Sunderkand", ".jpeg"),
+        "2027-02-05": detect_image_file("Sagan ceremony", ".jpeg"),
+        "2027-02-07": mehendi_img,
+        "2027-02-08": mehendi_img,
+        "2027-02-09": detect_image_file("Wedding", ".jpeg"),
+    }
+
+
 def read_and_optional_backup(path: Path, make_backup: bool) -> str:
     if not path.exists():
         return ""
@@ -94,7 +111,7 @@ def build_share_urls(banner_file: str, base_url: str) -> tuple[str, str]:
 
 def strip_and_replace_phones(text: str) -> str:
     text = re.sub(
-        r"https?://(?:wa\.me|api\.whatsapp\.com/send\?phone=)(?:\d+(?=\$\{)|(?:\d*/?)+)",
+        r"https?://(?:wa\.me|api\.whatsapp\.com/send\?phone=)(?:\d+(?=\$\{)|(?:\d+/?)+)",
         f"https://wa.me/{CONTACT_PHONE_WA}",
         text,
     )
@@ -302,13 +319,69 @@ def apply_card_timing_tweaks(html: str) -> str:
     return html
 
 
-def patch_event_images(html: str) -> str:
-    for date_attr, img_name in EVENT_IMAGE_MAP.items():
+def patch_event_images(html: str, event_image_map: dict[str, str]) -> str:
+    for date_attr, img_name in event_image_map.items():
         card_pat = re.compile(
             rf'(<div class="event-card[^"]*"[^>]*data-event-date="{re.escape(date_attr)}"[^>]*>.*?<img\s+src=")[^"]+(")',
             re.DOTALL | re.IGNORECASE,
         )
         html = card_pat.sub(rf"\g<1>{img_name}\2", html, count=1)
+    return html
+
+
+def strip_wall_eyebrow_and_empty_prompt(html: str) -> str:
+    html = re.sub(
+        r'\s*<span[^>]*class=["\'][^"\']*\bwall-eyebrow\b[^"\']*["\'][^>]*>.*?</span>',
+        "",
+        html,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+    html = re.sub(
+        r'\s*<p[^>]*class=["\'][^"\']*\bashirwad-empty\b[^"\']*["\'][^>]*>.*?</p>',
+        "",
+        html,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+    return html
+
+
+def ensure_ashirwad_wall_preserved(html: str) -> str:
+    wall_html = """
+        <!-- ROYAL ASHIRWAD WALL (GROOM SIDE) -->
+        <div class="ashirwad-wall-card luxury-border sheen-card" id="ashirwadWallCard">
+          <span class="wall-corner tl" aria-hidden="true"></span>
+          <span class="wall-corner tr" aria-hidden="true"></span>
+          <span class="wall-corner bl" aria-hidden="true"></span>
+          <span class="wall-corner br" aria-hidden="true"></span>
+
+          <h3 class="event-script wall-heading">Royal Ashirwad Wall</h3>
+          <p class="invite-subtext wall-subtext">Leave your blessings &amp; wishes for Shubh &amp; Tripti</p>
+          <div class="wall-divider" aria-hidden="true">✦ ❖ ✦</div>
+
+          <form id="ashirwadForm" class="ashirwad-form">
+            <div class="wall-input-row">
+              <input type="text" id="wishName" name="name" placeholder="Your Name *" required maxlength="80" />
+              <input type="text" id="wishRelation" name="relation" placeholder="Relation / City (e.g. Uncle, Delhi)" maxlength="60" />
+            </div>
+            <textarea id="wishMessage" name="message" placeholder="Write your blessings..." required rows="3" maxlength="400"></textarea>
+            <button type="submit" class="royal-action-btn wall-submit-btn" id="wishSubmitBtn">✨ Send Blessings</button>
+          </form>
+
+          <div id="ashirwadStatus" class="ashirwad-status" role="status" aria-live="polite"></div>
+
+          <div class="wall-feed-header">
+            <span class="wall-feed-title">BLESSINGS FEED</span>
+            <span id="ashirwadCountBadge" class="wall-count-badge">0 Blessings</span>
+          </div>
+
+          <div id="ashirwadList" class="ashirwad-list"></div>
+        </div>
+""".strip()
+    if 'id="ashirwadWallCard"' in html:
+        return strip_wall_eyebrow_and_empty_prompt(html)
+    target = "</div>\n\n      </div>\n    </section>"
+    if target in html:
+        return html.replace(target, f"</div>\n\n        {wall_html}\n\n      </div>\n    </section>", 1)
     return html
 
 
@@ -354,7 +427,8 @@ def patch_index_html(banner_file: str, base_url: str, make_backup: bool) -> None
     html = fix_broken_bhaat_div(html)
     html = polish_photo_caption(html)
     html = apply_card_timing_tweaks(html)
-    html = patch_event_images(html)
+    html = patch_event_images(html, build_event_image_map())
+    html = ensure_ashirwad_wall_preserved(html)
     html = strip_and_replace_phones(html)
     path.write_text(html, encoding="utf-8")
 
@@ -416,6 +490,204 @@ def patch_style_css(make_backup: bool) -> None:
     else:
         css = css.rstrip() + "\n\n" + box_fix
 
+    wall_marker = "/* AURUM_ASHIRWAD_WALL_CSS */"
+    wall_css = f"""{wall_marker}
+.ashirwad-wall-card {{
+  position: relative;
+  margin-top: 26px;
+  padding: 28px 18px 24px;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at top, rgba(251, 191, 36, 0.16), transparent 55%),
+    linear-gradient(180deg, #fffdfd 0%, #fff5f8 100%);
+  text-align: center;
+  overflow: hidden;
+}}
+
+.ashirwad-wall-card > *:not(.wall-corner) {{
+  position: relative;
+  z-index: 1;
+}}
+
+.wall-corner {{
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-color: var(--gold);
+  border-style: solid;
+  pointer-events: none;
+  opacity: 0.85;
+}}
+.wall-corner.tl {{ top: 10px; left: 10px; border-width: 2px 0 0 2px; }}
+.wall-corner.tr {{ top: 10px; right: 10px; border-width: 2px 2px 0 0; }}
+.wall-corner.bl {{ bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }}
+.wall-corner.br {{ bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }}
+
+.wall-eyebrow {{
+  display: none !important;
+}}
+
+.wall-heading {{
+  margin-bottom: 4px;
+}}
+
+.wall-subtext {{
+  margin-bottom: 10px;
+  font-size: 15px;
+}}
+
+.wall-divider {{
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 4px;
+  margin-bottom: 14px;
+}}
+
+.ashirwad-form {{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}}
+
+.wall-input-row {{
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}}
+
+.ashirwad-form input,
+.ashirwad-form textarea {{
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.2px solid rgba(217, 119, 6, 0.45);
+  background: rgba(255, 255, 255, 0.94);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  color: var(--text-dark);
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}}
+
+.ashirwad-form input:focus,
+.ashirwad-form textarea:focus {{
+  outline: none;
+  border-color: var(--rani-pink);
+  box-shadow: 0 0 0 3px rgba(216, 27, 96, 0.12);
+}}
+
+.wall-submit-btn {{
+  width: 100%;
+  border-radius: 12px;
+  padding: 13px 18px;
+  margin-top: 2px;
+}}
+
+.ashirwad-status {{
+  margin-top: 10px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--emerald);
+  min-height: 16px;
+}}
+
+.ashirwad-status:empty {{
+  display: none;
+}}
+
+.wall-feed-header {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(217, 119, 6, 0.28);
+}}
+
+.wall-feed-title {{
+  font-family: 'Montserrat', sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: var(--maroon);
+}}
+
+.wall-count-badge {{
+  font-family: 'Montserrat', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--maroon);
+  background: rgba(251, 191, 36, 0.24);
+  border: 1px solid rgba(217, 119, 6, 0.45);
+  padding: 3px 9px;
+  border-radius: 999px;
+}}
+
+.ashirwad-list {{
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  text-align: left;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 2px;
+}}
+
+.ashirwad-item {{
+  position: relative;
+  padding: 13px 15px 13px 17px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #ffffff 0%, #fff7f9 100%);
+  border: 1px solid rgba(217, 119, 6, 0.36);
+  border-left: 4px solid var(--maroon);
+  box-shadow: 0 6px 16px rgba(122, 12, 36, 0.06);
+}}
+
+.ashirwad-meta {{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11.5px;
+  color: var(--maroon);
+  margin-bottom: 5px;
+}}
+
+.ashirwad-relation {{
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--emerald);
+  background: rgba(15, 107, 74, 0.09);
+  padding: 2px 8px;
+  border-radius: 999px;
+}}
+
+.ashirwad-msg {{
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--text-dark);
+}}
+
+.ashirwad-empty {{
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11.5px;
+  opacity: 0.8;
+  text-align: center;
+  padding: 12px;
+}}
+"""
+    old_wall_pat = re.compile(r"/\* AURUM_ASHIRWAD_WALL_CSS \*/.*?(?=\n/\*|\Z)", re.DOTALL)
+    if old_wall_pat.search(css):
+        css = old_wall_pat.sub(wall_css.strip(), css, count=1)
+    else:
+        css = css.rstrip() + "\n\n" + wall_css
+
     path.write_text(css, encoding="utf-8")
 
 
@@ -437,6 +709,36 @@ def patch_script_js(make_backup: bool) -> None:
         r"const\s+RSVP_WHATSAPP_NUMBER\s*=\s*['\"][^'\"]*['\"]",
         f'const RSVP_WHATSAPP_NUMBER = "{CONTACT_PHONE_WA}"',
         js,
+    )
+    if re.search(r"const\s+DEFAULT_BLESSINGS\s*=\s*\[[\s\S]*?\];", js):
+        js = re.sub(
+            r"const\s+DEFAULT_BLESSINGS\s*=\s*\[[\s\S]*?\];",
+            DEFAULT_BLESSINGS_JS,
+            js,
+            count=1,
+        )
+    elif "const LOCAL_STORAGE_KEY =" in js:
+        js = re.sub(
+            r'(const\s+LOCAL_STORAGE_KEY\s*=\s*["\'][^"\']*["\'];)',
+            rf"\1\n      {DEFAULT_BLESSINGS_JS}",
+            js,
+            count=1,
+        )
+
+    js = re.sub(
+        r"(\[\s*\.\.\.\(Array\.isArray\(remoteWishes\)\s*\?\s*remoteWishes\s*:\s*\[\]\s*\),\s*\.\.\.localWishes)(\s*\])",
+        r"\1, ...DEFAULT_BLESSINGS\2",
+        js,
+        count=1,
+    )
+    js = re.sub(
+        r'listEl\.innerHTML\s*=\s*`[^`]*Be the first to share[^`]*`;',
+        'listEl.innerHTML = "";',
+        js,
+    )
+    js = js.replace(
+        "Showing featured blessings (Offline / Sheet access check needed)",
+        "",
     )
     js = js.replace("#ShubhKiTripti", TARGET_HASHTAG).replace("#shubhkitripti", TARGET_HASHTAG)
     js = strip_and_replace_phones(js)
