@@ -386,6 +386,21 @@ def ensure_ashirwad_wall_preserved(html: str) -> str:
     return html
 
 
+def ensure_event_filter_banner(html: str) -> str:
+    if 'id="eventFilterBanner"' in html:
+        return html
+    banner_html = """
+      <div id="eventFilterBanner" style="display:none; text-align:center; margin:0 auto 18px; max-width:420px; padding:12px 14px; border-radius:12px; border:1px solid rgba(217,119,6,0.5); background:rgba(255,253,245,0.92);">
+        <p id="eventFilterLabel" style="margin:0 0 8px; font-family:'Montserrat',sans-serif; font-size:11px; font-weight:700; letter-spacing:1px; color:#6e1423;"></p>
+        <button type="button" id="showAllEventsBtn" class="royal-action-btn" style="padding:9px 14px; font-size:11px;">View All Wedding Events</button>
+      </div>
+""".strip()
+    target = '<div class="events-timeline-wrap">'
+    if target in html:
+        return html.replace(target, banner_html + "\n\n      " + target, 1)
+    return html
+
+
 def patch_index_html(banner_file: str, base_url: str, make_backup: bool) -> None:
     path = BASE / "index.html"
     html = read_and_optional_backup(path, make_backup)
@@ -429,6 +444,7 @@ def patch_index_html(banner_file: str, base_url: str, make_backup: bool) -> None
     html = polish_photo_caption(html)
     html = apply_card_timing_tweaks(html)
     html = patch_event_images(html, build_event_image_map())
+    html = ensure_event_filter_banner(html)
     html = ensure_ashirwad_wall_preserved(html)
     html = strip_and_replace_phones(html)
     path.write_text(html, encoding="utf-8")
@@ -716,6 +732,24 @@ def patch_script_js(make_backup: bool) -> None:
         rf'\1"{WEB_APP_URL}"',
         js,
     )
+    if "/* AURUM_EVENT_FILTER_START */" not in js:
+        event_block = """
+  /* AURUM_EVENT_FILTER_START */
+  const EVENT_CONFIGS = {
+    sunderkand: { title: 'Sunderkand Paath • 02 Feb 2027', dates: ['2027-02-02'] },
+    sagan: { title: 'Sagan Ceremony • 05 Feb 2027', dates: ['2027-02-05'] },
+    mehendi: { title: 'Mehendi & Bhaat • 07–08 Feb 2027', dates: ['2027-02-07', '2027-02-08'] },
+    bhaat: { title: 'Bhaat & Mehendi • 07–08 Feb 2027', dates: ['2027-02-07', '2027-02-08'] },
+    wedding: { title: 'Wedding & Reception • 09 Feb 2027', dates: ['2027-02-09'] },
+  };
+  const rawEvent = (new URLSearchParams(window.location.search).get('event') || '').trim().toLowerCase();
+  const activeEventConfig = EVENT_CONFIGS[rawEvent] || null;
+  /* AURUM_EVENT_FILTER_END */
+"""
+        anchor = "/* ================= 0B. PERSONALIZED ?guest= LINK GREETING ================= */"
+        if anchor in js:
+            js = js.replace(anchor, anchor + "\n" + event_block, 1)
+
     if re.search(r"const\s+DEFAULT_BLESSINGS\s*=\s*\[[\s\S]*?\];", js):
         js = re.sub(
             r"const\s+DEFAULT_BLESSINGS\s*=\s*\[[\s\S]*?\];",

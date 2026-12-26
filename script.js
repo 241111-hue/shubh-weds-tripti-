@@ -96,6 +96,76 @@ document.addEventListener('DOMContentLoaded', () => {
     if (guestInput) guestInput.value = cleanGuest;
   }
 
+  /* ================= 0C. ?event= SINGLE-EVENT LINKS ================= */
+  /* AURUM_EVENT_FILTER_START */
+  const EVENT_CONFIGS = {
+    sunderkand: {
+      title: 'Sunderkand Paath • 02 Feb 2027',
+      dates: ['2027-02-02'],
+    },
+    sagan: {
+      title: 'Sagan Ceremony • 05 Feb 2027',
+      dates: ['2027-02-05'],
+    },
+    mehendi: {
+      title: 'Mehendi & Bhaat • 07–08 Feb 2027',
+      dates: ['2027-02-07', '2027-02-08'],
+    },
+    bhaat: {
+      title: 'Bhaat & Mehendi • 07–08 Feb 2027',
+      dates: ['2027-02-07', '2027-02-08'],
+    },
+    wedding: {
+      title: 'Wedding & Reception • 09 Feb 2027',
+      dates: ['2027-02-09'],
+    },
+  };
+  const rawEvent = (new URLSearchParams(window.location.search).get('event') || '').trim().toLowerCase();
+  const activeEventConfig = EVENT_CONFIGS[rawEvent] || null;
+
+  function applyEventFilter(config) {
+    const allCards = Array.from(document.querySelectorAll('.event-card[data-event-date]'));
+    const cityJourney = document.querySelector('.city-journey');
+    const banner = document.getElementById('eventFilterBanner');
+    const label = document.getElementById('eventFilterLabel');
+
+    if (!config) {
+      allCards.forEach((c) => {
+        c.style.display = '';
+        c.style.border = '';
+        c.style.boxShadow = '';
+      });
+      if (cityJourney) cityJourney.style.display = '';
+      if (banner) banner.style.display = 'none';
+      return;
+    }
+
+    allCards.forEach((card) => {
+      const matched = config.dates.includes(card.dataset.eventDate);
+      card.style.display = matched ? '' : 'none';
+      card.style.border = matched ? '2px solid #d97706' : '';
+      card.style.boxShadow = matched ? '0 12px 30px rgba(217, 119, 6, 0.22)' : '';
+    });
+
+    if (cityJourney) {
+      cityJourney.style.display = config.dates.includes('2027-02-09') ? '' : 'none';
+    }
+
+    if (banner && label) {
+      label.textContent = `INVITED FOR: ${config.title.toUpperCase()}`;
+      banner.style.display = 'block';
+    }
+  }
+
+  if (activeEventConfig) {
+    applyEventFilter(activeEventConfig);
+    document.getElementById('showAllEventsBtn')?.addEventListener('click', () => {
+      applyEventFilter(null);
+      showRoyalToast('Showing All Wedding Events ✨');
+    });
+  }
+  /* AURUM_EVENT_FILTER_END */
+
   /* ================= 1. AUDIO CHIME + SONG TOGGLE ================= */
   const musicToggle = document.getElementById('musicToggle');
   const vinylDisc = document.getElementById('vinylDisc');
@@ -455,9 +525,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('whatsappShareBtn')?.addEventListener('click', () => {
+    const eventLine = activeEventConfig ? activeEventConfig.title : '09 February 2027 • The Aurum, Ghaziabad';
     const shareText = [
       '✨ *Shubh Weds Tripti* ✨',
-      '09 February 2027 • The Aurum, Ghaziabad',
+      eventLine,
       `♥ Hearts Sent: ${heartCount}`,
       '#triptikeshubhdin',
       SHARE_INVITE_URL
@@ -540,7 +611,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const lines = [
       '*Royal Wedding RSVP — Shubh & Tripti*',
-      '09 Feb 2027 • The Aurum, Ghaziabad',
+      activeEventConfig ? activeEventConfig.title : '09 Feb 2027 • The Aurum, Ghaziabad',
       `*Name:* ${name}`,
       `*Phone:* ${phone}`,
       `*Side:* ${guestSide}`,
