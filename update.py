@@ -15,6 +15,7 @@ BODY_START = "<!-- AURUM_SUITE_BODY_START -->"
 BODY_END = "<!-- AURUM_SUITE_BODY_END -->"
 
 DEFAULT_LIVE_URL = "https://shubh-weds-tripti-ecru.vercel.app"
+WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyaT1HcszfFzXjSMAsrvtgzkojydWVlt-s6l965M4sHcR3c_igPZLA8Tr_OGCbXPWN5/exec"
 CONTACT_PHONE_DISPLAY = "+91 99108 88417"
 CONTACT_PHONE_WA = "919910888417"
 INSTAGRAM_URL = "https://www.instagram.com/triptikeshubhdin?dmpr=d29lbzRwNjBmejd2"
@@ -708,6 +709,11 @@ def patch_script_js(make_backup: bool) -> None:
     js = re.sub(
         r"const\s+RSVP_WHATSAPP_NUMBER\s*=\s*['\"][^'\"]*['\"]",
         f'const RSVP_WHATSAPP_NUMBER = "{CONTACT_PHONE_WA}"',
+        js,
+    )
+    js = re.sub(
+        r"(const\s+SHEET1_WEB_APP_URL\s*=\s*)['\"][^'\"]*['\"]",
+        rf'\1"{WEB_APP_URL}"',
         js,
     )
     if re.search(r"const\s+DEFAULT_BLESSINGS\s*=\s*\[[\s\S]*?\];", js):

@@ -596,7 +596,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ================= 10. ROYAL ASHIRWAD WALL (LIVE SHEET + LOCAL) ================= */
   (function initRoyalAshirwadWall() {
-    const SHEET1_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbygx6tfRbN1Xw0GUnrTNxO_IQeTak6jcUWv33LGNJg2l5ksxcvV3GEbJUnxPrWrfkdy/exec";
+    const SHEET1_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyaT1HcszfFzXjSMAsrvtgzkojydWVlt-s6l965M4sHcR3c_igPZLA8Tr_OGCbXPWN5/exec";
     const LOCAL_STORAGE_KEY = "aurum_ashirwad_wishes_v2";
       const DEFAULT_BLESSINGS = [
       {
