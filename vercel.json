@@ -1,0 +1,29 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/sagan-wedding", "destination": "/?event=sagan-wedding", "permanent": false },
+    { "source": "/mehendi", "destination": "/?event=mehendi", "permanent": false },
+    { "source": "/haldi", "destination": "/?event=haldi", "permanent": false }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)\\.(png|jpe?g|webp|mp3|woff2?)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)\\.(html|css|js)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    }
+  ]
+}

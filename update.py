@@ -20,7 +20,7 @@ CONTACT_PHONE_DISPLAY = "+91 99108 88417"
 CONTACT_PHONE_WA = "919910888417"
 INSTAGRAM_URL = "https://www.instagram.com/triptikeshubhdin?dmpr=d29lbzRwNjBmejd2"
 TARGET_HASHTAG = "#triptikeshubhdin"
-TARGET_VENUE = "Crystal Hall by Red Carpets Continental"
+TARGET_VENUE = "The Aurum, Raj Nagar Extension"
 PHOTO_CAPTION = "Shubh &amp; Tripti • Forever Begins"
 
 DEFAULT_BLESSINGS_JS = """const DEFAULT_BLESSINGS = [
@@ -420,7 +420,7 @@ def patch_index_html(banner_file: str, base_url: str, make_backup: bool) -> None
     )
 
     head_meta = f"""
-  <meta name="description" content="Together with Sachdeva Family, celebrate Shubh &amp; Tripti on 9 February 2027 at The Aurum, Ghaziabad. {TARGET_HASHTAG}" />
+  <meta name="description" content="Together with Sachdeva Family, celebrate Shubh &amp; Tripti on 9 February 2027 at {TARGET_VENUE}, Ghaziabad. {TARGET_HASHTAG}" />
   <link rel="canonical" href="{og_url}" />
   <meta property="og:type" content="website" />{og_url_tag}
   <meta property="og:site_name" content="Royal Wedding Invitation" />
@@ -741,17 +741,21 @@ def patch_script_js(make_backup: bool) -> None:
         "\n",
         js,
     )
-    if "/* AURUM_EVENT_FILTER_START */" not in js:
-        event_block = """
+    event_block = """
   /* AURUM_EVENT_FILTER_START */
   const EVENT_CONFIGS = {
     sunderkand: { title: 'Sunderkand Paath • 02 Feb 2027', dates: ['2027-02-02'] },
     sagan: { title: 'Sagan Ceremony • 05 Feb 2027', dates: ['2027-02-05'] },
-    mehendi: { title: 'Mehendi & Bhaat • 07–08 Feb 2027', dates: ['2027-02-07', '2027-02-08'] },
-    bhaat: { title: 'Bhaat & Mehendi • 07–08 Feb 2027', dates: ['2027-02-07', '2027-02-08'] },
+    bhaat: { title: 'Bhaat Ceremony • 07 Feb 2027', dates: ['2027-02-07'], hideLine: 'MEHENDI CEREMONY' },
+    mehendi: { title: 'Mehendi Ceremony • 07 Feb 2027', dates: ['2027-02-07'], hideLine: 'BHAAT CEREMONY' },
+    haldi: { title: 'Haldi, Ghadoli & Dholki • 08 Feb 2027', dates: ['2027-02-08'] },
     wedding: { title: 'Wedding & Reception • 09 Feb 2027', dates: ['2027-02-09'] },
+    'sagan-wedding': { title: 'Sagan & Wedding • 05 & 09 Feb 2027', dates: ['2027-02-05', '2027-02-09'] },
   };
-  const rawEvent = (new URLSearchParams(window.location.search).get('event') || '').trim().toLowerCase();
+  const rawEvent = (new URLSearchParams(window.location.search).get('event') || '')
+    .trim()
+    .toLowerCase()
+    .replace(/_/g, '-');
   const activeEventConfig = EVENT_CONFIGS[rawEvent] || null;
 
   function applyEventFilter(config) {
@@ -762,6 +766,12 @@ def patch_script_js(make_backup: bool) -> None:
     const showAllBtn = document.getElementById('showAllEventsBtn');
 
     if (showAllBtn) showAllBtn.style.display = 'none';
+
+    allCards.forEach((card) => {
+      card.querySelectorAll('.wedding-sub-timings > div, .event-details-box > p').forEach((line) => {
+        line.style.display = '';
+      });
+    });
 
     if (!config) {
       allCards.forEach((c) => {
@@ -779,6 +789,13 @@ def patch_script_js(make_backup: bool) -> None:
       card.style.display = matched ? '' : 'none';
       card.style.border = matched ? '2px solid #d97706' : '';
       card.style.boxShadow = matched ? '0 12px 30px rgba(217, 119, 6, 0.22)' : '';
+      if (matched && config.hideLine) {
+        card.querySelectorAll('.wedding-sub-timings > div, .event-details-box > p').forEach((line) => {
+          if ((line.textContent || '').toUpperCase().includes(config.hideLine)) {
+            line.style.display = 'none';
+          }
+        });
+      }
     });
 
     if (cityJourney) {
@@ -796,6 +813,13 @@ def patch_script_js(make_backup: bool) -> None:
   }
   /* AURUM_EVENT_FILTER_END */
 """
+    event_pat = re.compile(
+        r"\s*/\* AURUM_EVENT_FILTER_START \*/.*?/\* AURUM_EVENT_FILTER_END \*/",
+        re.DOTALL,
+    )
+    if event_pat.search(js):
+        js = event_pat.sub(lambda _: event_block.rstrip(), js, count=1)
+    else:
         anchor = "/* ================= 0B. PERSONALIZED ?guest= LINK GREETING ================= */"
         if anchor in js:
             js = js.replace(anchor, anchor + "\n" + event_block, 1)

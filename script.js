@@ -99,28 +99,18 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ================= 0C. ?event= SINGLE-EVENT LINKS (STRICT LOCK) ================= */
   /* AURUM_EVENT_FILTER_START */
   const EVENT_CONFIGS = {
-    sunderkand: {
-      title: 'Sunderkand Paath • 02 Feb 2027',
-      dates: ['2027-02-02'],
-    },
-    sagan: {
-      title: 'Sagan Ceremony • 05 Feb 2027',
-      dates: ['2027-02-05'],
-    },
-    mehendi: {
-      title: 'Mehendi & Bhaat • 07–08 Feb 2027',
-      dates: ['2027-02-07', '2027-02-08'],
-    },
-    bhaat: {
-      title: 'Bhaat & Mehendi • 07–08 Feb 2027',
-      dates: ['2027-02-07', '2027-02-08'],
-    },
-    wedding: {
-      title: 'Wedding & Reception • 09 Feb 2027',
-      dates: ['2027-02-09'],
-    },
+    sunderkand: { title: 'Sunderkand Paath • 02 Feb 2027', dates: ['2027-02-02'] },
+    sagan: { title: 'Sagan Ceremony • 05 Feb 2027', dates: ['2027-02-05'] },
+    bhaat: { title: 'Bhaat Ceremony • 07 Feb 2027', dates: ['2027-02-07'], hideLine: 'MEHENDI CEREMONY' },
+    mehendi: { title: 'Mehendi Ceremony • 07 Feb 2027', dates: ['2027-02-07'], hideLine: 'BHAAT CEREMONY' },
+    haldi: { title: 'Haldi, Ghadoli & Dholki • 08 Feb 2027', dates: ['2027-02-08'] },
+    wedding: { title: 'Wedding & Reception • 09 Feb 2027', dates: ['2027-02-09'] },
+    'sagan-wedding': { title: 'Sagan & Wedding • 05 & 09 Feb 2027', dates: ['2027-02-05', '2027-02-09'] },
   };
-  const rawEvent = (new URLSearchParams(window.location.search).get('event') || '').trim().toLowerCase();
+  const rawEvent = (new URLSearchParams(window.location.search).get('event') || '')
+    .trim()
+    .toLowerCase()
+    .replace(/_/g, '-');
   const activeEventConfig = EVENT_CONFIGS[rawEvent] || null;
 
   function applyEventFilter(config) {
@@ -131,6 +121,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const showAllBtn = document.getElementById('showAllEventsBtn');
 
     if (showAllBtn) showAllBtn.style.display = 'none';
+
+    allCards.forEach((card) => {
+      card.querySelectorAll('.wedding-sub-timings > div, .event-details-box > p').forEach((line) => {
+        line.style.display = '';
+      });
+    });
 
     if (!config) {
       allCards.forEach((c) => {
@@ -148,6 +144,13 @@ document.addEventListener('DOMContentLoaded', () => {
       card.style.display = matched ? '' : 'none';
       card.style.border = matched ? '2px solid #d97706' : '';
       card.style.boxShadow = matched ? '0 12px 30px rgba(217, 119, 6, 0.22)' : '';
+      if (matched && config.hideLine) {
+        card.querySelectorAll('.wedding-sub-timings > div, .event-details-box > p').forEach((line) => {
+          if ((line.textContent || '').toUpperCase().includes(config.hideLine)) {
+            line.style.display = 'none';
+          }
+        });
+      }
     });
 
     if (cityJourney) {
@@ -668,7 +671,7 @@ document.addEventListener('DOMContentLoaded', () => {
   (function initRoyalAshirwadWall() {
     const SHEET1_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyaT1HcszfFzXjSMAsrvtgzkojydWVlt-s6l965M4sHcR3c_igPZLA8Tr_OGCbXPWN5/exec";
     const LOCAL_STORAGE_KEY = "aurum_ashirwad_wishes_v2";
-      const DEFAULT_BLESSINGS = [
+    const DEFAULT_BLESSINGS = [
       {
         name: "Smt. Satya Rani Sachdeva",
         relation: "Grandmother",
