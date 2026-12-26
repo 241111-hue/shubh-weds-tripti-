@@ -388,11 +388,15 @@ def ensure_ashirwad_wall_preserved(html: str) -> str:
 
 def ensure_event_filter_banner(html: str) -> str:
     if 'id="eventFilterBanner"' in html:
-        return html
+        return re.sub(
+            r'\s*<button[^>]*id=["\']showAllEventsBtn["\'][^>]*>.*?</button>',
+            "",
+            html,
+            flags=re.DOTALL | re.IGNORECASE,
+        )
     banner_html = """
       <div id="eventFilterBanner" style="display:none; text-align:center; margin:0 auto 18px; max-width:420px; padding:12px 14px; border-radius:12px; border:1px solid rgba(217,119,6,0.5); background:rgba(255,253,245,0.92);">
-        <p id="eventFilterLabel" style="margin:0 0 8px; font-family:'Montserrat',sans-serif; font-size:11px; font-weight:700; letter-spacing:1px; color:#6e1423;"></p>
-        <button type="button" id="showAllEventsBtn" class="royal-action-btn" style="padding:9px 14px; font-size:11px;">View All Wedding Events</button>
+        <p id="eventFilterLabel" style="margin:0; font-family:'Montserrat',sans-serif; font-size:11px; font-weight:700; letter-spacing:1px; color:#6e1423;"></p>
       </div>
 """.strip()
     target = '<div class="events-timeline-wrap">'
@@ -732,6 +736,11 @@ def patch_script_js(make_backup: bool) -> None:
         rf'\1"{WEB_APP_URL}"',
         js,
     )
+    js = re.sub(
+        r"\s*document\.getElementById\(['\"]showAllEventsBtn['\"]\)\?\.addEventListener\([\s\S]*?\n\s*\}\);\s*",
+        "\n",
+        js,
+    )
     if "/* AURUM_EVENT_FILTER_START */" not in js:
         event_block = """
   /* AURUM_EVENT_FILTER_START */
@@ -744,6 +753,47 @@ def patch_script_js(make_backup: bool) -> None:
   };
   const rawEvent = (new URLSearchParams(window.location.search).get('event') || '').trim().toLowerCase();
   const activeEventConfig = EVENT_CONFIGS[rawEvent] || null;
+
+  function applyEventFilter(config) {
+    const allCards = Array.from(document.querySelectorAll('.event-card[data-event-date]'));
+    const cityJourney = document.querySelector('.city-journey');
+    const banner = document.getElementById('eventFilterBanner');
+    const label = document.getElementById('eventFilterLabel');
+    const showAllBtn = document.getElementById('showAllEventsBtn');
+
+    if (showAllBtn) showAllBtn.style.display = 'none';
+
+    if (!config) {
+      allCards.forEach((c) => {
+        c.style.display = '';
+        c.style.border = '';
+        c.style.boxShadow = '';
+      });
+      if (cityJourney) cityJourney.style.display = '';
+      if (banner) banner.style.display = 'none';
+      return;
+    }
+
+    allCards.forEach((card) => {
+      const matched = config.dates.includes(card.dataset.eventDate);
+      card.style.display = matched ? '' : 'none';
+      card.style.border = matched ? '2px solid #d97706' : '';
+      card.style.boxShadow = matched ? '0 12px 30px rgba(217, 119, 6, 0.22)' : '';
+    });
+
+    if (cityJourney) {
+      cityJourney.style.display = config.dates.includes('2027-02-09') ? '' : 'none';
+    }
+
+    if (banner && label) {
+      label.textContent = `INVITED FOR: ${config.title.toUpperCase()}`;
+      banner.style.display = 'block';
+    }
+  }
+
+  if (activeEventConfig) {
+    applyEventFilter(activeEventConfig);
+  }
   /* AURUM_EVENT_FILTER_END */
 """
         anchor = "/* ================= 0B. PERSONALIZED ?guest= LINK GREETING ================= */"

@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (guestInput) guestInput.value = cleanGuest;
   }
 
-  /* ================= 0C. ?event= SINGLE-EVENT LINKS ================= */
+  /* ================= 0C. ?event= SINGLE-EVENT LINKS (STRICT LOCK) ================= */
   /* AURUM_EVENT_FILTER_START */
   const EVENT_CONFIGS = {
     sunderkand: {
@@ -128,6 +128,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const cityJourney = document.querySelector('.city-journey');
     const banner = document.getElementById('eventFilterBanner');
     const label = document.getElementById('eventFilterLabel');
+    const showAllBtn = document.getElementById('showAllEventsBtn');
+
+    if (showAllBtn) showAllBtn.style.display = 'none';
 
     if (!config) {
       allCards.forEach((c) => {
@@ -159,10 +162,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (activeEventConfig) {
     applyEventFilter(activeEventConfig);
-    document.getElementById('showAllEventsBtn')?.addEventListener('click', () => {
-      applyEventFilter(null);
-      showRoyalToast('Showing All Wedding Events ✨');
-    });
   }
   /* AURUM_EVENT_FILTER_END */
 
